@@ -36,6 +36,7 @@ let filter = "all";
 let page = readRoute();
 function readRoute() {
   const route = location.hash.slice(1);
+  if (/^activity\/entry-\d+$/.test(route)) return "activity";
   return Object.hasOwn(pages, route) ? route : "overview";
 }
 const activeHome = () => state.homes.find((h) => h.id === selected);
@@ -137,6 +138,12 @@ function render() {
   $("#collection").hidden = overview;
   if (!overview) {
     $("#collection").innerHTML = renderCollection(page, assessed, state);
+    const number = location.hash.match(/^#activity\/entry-(\d+)$/)?.[1];
+    if (number) {
+      const entry = document.getElementById("journal-entry-" + number);
+      entry?.focus({ preventScroll: true });
+      entry?.scrollIntoView({ block: "center" });
+    }
     return;
   }
   const visible = filteredProperties(assessed, filter);

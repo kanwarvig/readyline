@@ -135,3 +135,60 @@ test("Existing open request does not suppress another newly missing area", () =>
   assert.deepEqual(assessment(state, "maple").pendingEvidenceIds, ["kitchen", "hallway"]);
   assert.deepEqual(assessment(reduce(state, photo), "maple").pendingEvidenceIds, ["kitchen"]);
 });
+
+function traceEntry(state, id) {
+  return assessment(state, "maple").trace.find(row => row.id === id);
+}
+
+test("Trace links replaced receipts, completions and approvals to their first effective replacement", () => {
+  const newerPhoto = event("hallway-photo", { id: "hall-new" });
+  const newerCompletion = event("completion", { id: "status-new" });
+  const state = replay([photo, event("approve"), day, newerPhoto, newerCompletion]);
+  for (const [id, replacement] of [[photo.id, newerPhoto.id], ["approve", newerPhoto.id], ["maple-1", newerCompletion.id]]) {
+    const row = traceEntry(state, id);
+    assert.equal(row.amendmentKind, "superseded");
+    assert.equal(row.amendedBy, replacement);
+    assert.equal(row.retracted, false);
+  }
+  assert.equal(traceEntry(state, newerPhoto.id).amendedBy, null);
+  assert.equal(traceEntry(state, newerCompletion.id).amendmentKind, null);
+  assert.equal(traceEntry(state, day.id).amendmentKind, null);
+  assert.equal(assessment(state, "maple").status, "ready");
+});
+
+test("Correction restores the prior receipt without restoring an earlier approval", () => {
+  const newerPhoto = event("hallway-photo", { id: "hall-new" });
+  const correction = event("wrong-property", { targetId: newerPhoto.id });
+  const state = replay([photo, event("approve"), newerPhoto, correction]);
+  const restored = traceEntry(state, photo.id), withdrawn = traceEntry(state, newerPhoto.id);
+  assert.equal(restored.amendmentKind, null);
+  assert.equal(restored.amendedBy, null);
+  assert.equal(withdrawn.amendmentKind, "retracted");
+  assert.equal(withdrawn.amendedBy, correction.id);
+  assert.equal(withdrawn.retracted, true);
+  assert.equal(traceEntry(state, "approve").amendedBy, newerPhoto.id);
+  assert.equal(assessment(state, "maple").evidence.find(x => x.id === "hallway").sourceId, restored.id);
+  assert.equal(assessment(state, "maple").canApprove, true);
+});
+
+test("A delay amends only affected evidence; correcting it restores the valid scope", () => {
+  const delay = event("delay", { scopeId: "kitchen" });
+  const state = replay([photo, event("approve"), delay]);
+  assert.equal(traceEntry(state, "maple-2").amendedBy, delay.id);
+  assert.equal(traceEntry(state, "maple-1").amendedBy, delay.id);
+  assert.equal(traceEntry(state, "approve").amendedBy, delay.id);
+  assert.equal(traceEntry(state, photo.id).amendedBy, null);
+  const amended = reduce(state, event("wrong-property", { targetId: delay.id }));
+  assert.equal(traceEntry(amended, "maple-1").amendmentKind, null);
+  assert.equal(traceEntry(amended, "maple-2").amendmentKind, null);
+  assert.equal(traceEntry(amended, "approve").amendedBy, delay.id);
+  assert.equal(assessment(amended, "maple").canApprove, true);
+});
+
+test("Correction of signed-off evidence names the correction as both cause and retraction", () => {
+  const state = replay([photo, event("approve"), event("wrong-property", { targetId: photo.id })]);
+  assert.equal(traceEntry(state, "approve").amendedBy, "wrong-property");
+  assert.equal(traceEntry(state, "approve").amendmentKind, "superseded");
+  assert.equal(traceEntry(state, photo.id).amendmentKind, "retracted");
+  assert.equal(traceEntry(state, photo.id).amendedBy, "wrong-property");
+});

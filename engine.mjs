@@ -52,38 +52,63 @@ const vendorEvent = e => ["completion", "photo", "kitchen-photo", "hallway-photo
 const isPhoto = e => e.type === "photo" || Object.hasOwn(PHOTO_SCOPE, e.type);
 
 function factsFor(home, events) {
-  const retracted = new Set(events.filter(e => e.type === "wrong-property").map(e => e.targetId));
+  const amendments = new Map();
+  const retracted = new Set();
+  for (const event of events) {
+    if (event.type === "wrong-property") {
+      retracted.add(event.targetId);
+      amendments.set(event.targetId, { amendedBy: event.id, amendmentKind: "retracted" });
+    }
+  }
+  const supersede = (previousId, nextId) => {
+    if (previousId) amendments.set(previousId, { amendedBy: nextId, amendmentKind: "superseded" });
+  };
   let completion = null, delay = null, clarification = null, approval = null;
   const photos = new Map();
   const pending = new Set();
   for (const event of events) {
+    const { type } = event;
+    // An approval belongs to its original evidence. Record the first update
+    // that invalidated it, even if that update is itself corrected later.
+    if (approval && (isPhoto(event) || ["completion", "delay", "unclear", "wrong-property", "approve"].includes(type))) {
+      supersede(approval.id, event.id);
+      approval = null;
+    }
     // Receipt closed the request at the time. Later withdrawal of that photo
     // creates a new gap; it must not resurrect the already fulfilled request.
     if (isPhoto(event)) pending.delete(PHOTO_SCOPE[event.type] || event.scopeId);
     if (retracted.has(event.id)) continue;
-    const { type } = event;
     if (type === "request-evidence") {
       for (const id of event.scopeIds) pending.add(id);
     }
-    if (type === "completion") completion = event.id;
-    if (isPhoto(event)) photos.set(PHOTO_SCOPE[type] || event.scopeId, event.id);
+    if (type === "completion") {
+      supersede(completion, event.id);
+      completion = event.id;
+    }
+    if (isPhoto(event)) {
+      const scopeId = PHOTO_SCOPE[type] || event.scopeId;
+      supersede(photos.get(scopeId), event.id);
+      photos.set(scopeId, event.id);
+    }
     if (type === "unclear") clarification = event.id;
     if (type === "clarified") clarification = null;
     if (type === "delay") {
       delay = event.id;
       // New unfinished work supersedes prior completion evidence for this scope.
+      supersede(completion, event.id);
       completion = null;
       if (event.scopeId) {
+        supersede(photos.get(event.scopeId), event.id);
         photos.delete(event.scopeId);
         pending.delete(event.scopeId);
       } else {
+        for (const id of photos.values()) supersede(id, event.id);
         photos.clear();
         pending.clear();
       }
     }
     if (type === "resolved") delay = null;
     if (type === "approve") approval = event;
-    if (type === "wrong-property" || type === "delay" || type === "unclear") approval = null;
   }
   const evidence = home.scope.map(item => ({
     ...item, verified: photos.has(item.id), sourceId: photos.get(item.id) || null,
@@ -94,14 +119,14 @@ function factsFor(home, events) {
   const missing = evidence.filter(item => !item.verified);
   const pendingEvidenceIds = missing.filter(item => pending.has(item.id)).map(item => item.id);
   const requestable = delay || clarification ? [] : missing.filter(item => !pending.has(item.id));
-  return { retracted, evidence, completion, delay, clarification, basis, allPresent, approved, pendingEvidenceIds, requestable };
+  return { retracted, amendments, evidence, completion, delay, clarification, basis, allPresent, approved, pendingEvidenceIds, requestable };
 }
 
 export function assessment(state, homeId) {
   const home = state.homes.find(h => h.id === homeId);
   if (!home) throw new Error("Unknown home");
   const events = state.events.filter(e => e.homeId === homeId || e.type === "next-day");
-  const { evidence, completion, delay, clarification, approved, allPresent, retracted, pendingEvidenceIds, requestable } = factsFor(home, events);
+  const { evidence, completion, delay, clarification, approved, allPresent, retracted, amendments, pendingEvidenceIds, requestable } = factsFor(home, events);
   const missing = evidence.filter(e => !e.verified).map(e => e.label.toLowerCase()).join(" and ");
   const status = delay ? "blocked" : approved ? "approved" : allPresent ? "ready" : "review";
   let title, summary, nextAction;
@@ -130,7 +155,11 @@ export function assessment(state, homeId) {
     status, title, summary, nextAction, owner: home.owner, deadline: home.target,
     continues: [home.independent], pauses: approved ? [] : ["Work-order sign-off"],
     canApprove: status === "ready", canRequestEvidence: requestable.length > 0, pendingEvidenceIds, evidence, day: state.day,
-    trace: events.map(e => ({ ...e, retracted: retracted.has(e.id) })),
+    trace: events.map(e => ({
+      ...e,
+      retracted: retracted.has(e.id),
+      ...(amendments.get(e.id) || { amendedBy: null, amendmentKind: null }),
+    })),
   };
 }
 
