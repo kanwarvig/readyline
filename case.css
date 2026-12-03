@@ -1114,12 +1114,12 @@
 .rl-room-piece {
   transform: translateY(var(--room-lift, 0px));
   pointer-events: none;
-  transition: transform var(--motion-enter) var(--ease-out);
+  transition: transform var(--motion-spatial) var(--ease-settle);
 }
 .rl-room-light,
 .rl-raised-edge {
   opacity: var(--room-light, 0);
-  transition: opacity 160ms ease-out;
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 .rl-still-contour {
   display: none;

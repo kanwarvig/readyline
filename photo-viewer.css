@@ -64,7 +64,7 @@
 #photo-image,
 #photo-locator i {
   transform-origin: top left;
-  transition: transform 240ms cubic-bezier(0.22, 0.68, 0.2, 1);
+  transition: transform var(--motion-detail) var(--ease-out);
 }
 .photo-sheet:has([data-panning]) :is(#photo-image, #photo-locator i) {
   transition: none;

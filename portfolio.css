@@ -81,9 +81,6 @@
   background: var(--queue-surface);
   color: inherit;
   text-align: left;
-  transition:
-    border-color 0.16s ease,
-    background-color 0.16s ease;
 }
 
 .portfolio-hit[aria-pressed="true"] .portfolio-property {
@@ -111,7 +108,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center 55%;
-  transition: transform 0.23s ease;
 }
 
 .portfolio-selection-mark {
@@ -218,9 +214,6 @@
     background: #f5f8ff;
   }
 
-  .portfolio-hit:hover img {
-    transform: scale(1.035);
-  }
 }
 
 @media (max-width: 600px) {

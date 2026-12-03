@@ -119,6 +119,28 @@ function record(event) {
       : "Updated for this session. Browser storage is unavailable.",
   );
 }
+let lastView;
+function revealView(key, element) {
+  if (
+    element &&
+    lastView !== undefined &&
+    key !== lastView &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    element.classList.add("view-arrives");
+    const finish = (event) => {
+      if (event.target !== element || event.animationName !== "view-arrives")
+        return;
+      element.classList.remove("view-arrives");
+      element.removeEventListener("animationend", finish);
+      element.removeEventListener("animationcancel", finish);
+    };
+    element.addEventListener("animationend", finish);
+    element.addEventListener("animationcancel", finish);
+  }
+  lastView = key;
+}
+
 function render() {
   const assessed = state.homes.map((home) => ({
     home,
@@ -140,6 +162,7 @@ function render() {
   $("#collection").hidden = overview;
   if (!overview) {
     $("#collection").innerHTML = renderCollection(page, assessed, state);
+    revealView(page, $("#collection").firstElementChild);
     const number = location.hash.match(/^#activity\/entry-(\d+)$/)?.[1];
     if (number) {
       const entry = document.getElementById("journal-entry-" + number);
@@ -160,6 +183,10 @@ function render() {
         angle,
       })
     : '<div class="case-empty"><h2>No work orders in this queue</h2><button class="inline-link" id="show-all">View all properties →</button></div>';
+  revealView(
+    visible.length ? selected + "/" + view : "empty",
+    $("#case").firstElementChild,
+  );
 }
 window.addEventListener("hashchange", () => {
   page = readRoute();
@@ -291,7 +318,11 @@ $("#case").addEventListener("click", (e) => {
     $("#case")
       .querySelector('.rl-tabs [data-view="' + view + '"]')
       .focus({ preventScroll: true });
-  } else if (button.id === "add-update" || button.hasAttribute("data-add-update")) openUpdate();
+  } else if (
+    button.id === "add-update" ||
+    button.hasAttribute("data-add-update")
+  )
+    openUpdate();
   else if (button.id === "request-evidence")
     record({ type: "request-evidence", homeId: selected });
   else if (button.id === "approve")

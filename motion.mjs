@@ -1,78 +1,144 @@
-// Coordinates are measured on a fixed hit area. Only the visual layers move.
+// Measure on the stationary hit area and move only decorative image layers.
 export function attachPointerDepth(root) {
   const enabled = matchMedia(
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
-  let surface,
-    face,
-    glint,
-    photo,
-    frame = 0,
-    x = 0,
-    y = 0;
+  const selector =
+    ".portfolio-hit,.rl-hero,.rl-preview,.journal-photo,.rl-map-fixture";
+  const states = new Map();
+  let active = null;
+  let frame = 0;
+  let lastTime = 0;
+
+  function reset(state) {
+    state.photo?.style.removeProperty("transform");
+    state.glint?.style.removeProperty("transform");
+    state.surface.classList.remove("has-depth");
+    states.delete(state.surface);
+  }
 
   function clear() {
     cancelAnimationFrame(frame);
-    frame = 0;
-    for (const layer of [face, glint, photo])
-      layer?.style.removeProperty("transform");
-    surface?.classList.remove("has-depth");
-    surface = face = glint = photo = undefined;
+    frame = lastTime = 0;
+    for (const state of states.values()) reset(state);
+    active = null;
   }
 
-  function paint() {
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  // Exact critically damped spring step, clamped at its target so a change of
+  // direction cannot carry the layer past the pointer or its resting position.
+  function step(axis, target, dt) {
+    const omega = 52; // Settles a full-depth hover in about 200 ms.
+    const offset = axis.value - target;
+    const c = axis.velocity + omega * offset;
+    const decay = Math.exp(-omega * dt);
+    const next = target + (offset + c * dt) * decay;
+    const velocity = (axis.velocity - omega * c * dt) * decay;
+    if ((offset > 0 && next < target) || (offset < 0 && next > target)) {
+      axis.value = target;
+      axis.velocity = 0;
+    } else {
+      axis.value = next;
+      axis.velocity = velocity;
+    }
+    if (
+      Math.abs(axis.value - target) < 0.001 &&
+      Math.abs(axis.velocity) < 0.05
+    ) {
+      axis.value = target;
+      axis.velocity = 0;
+    }
+    return axis.value !== target || axis.velocity !== 0;
+  }
+
+  function tick(time) {
     frame = 0;
-    if (!surface?.isConnected) return clear();
-    const rect = surface.getBoundingClientRect();
-    if (!rect.width || !rect.height) return clear();
-    const nx = Math.max(
-      -1,
-      Math.min(1, (2 * (x - rect.left)) / rect.width - 1),
-    );
-    const ny = Math.max(
-      -1,
-      Math.min(1, (2 * (y - rect.top)) / rect.height - 1),
-    );
-    if (face) {
-      face.style.transform = `perspective(760px) translateY(-4px) rotateX(${-ny * 7}deg) rotateY(${nx * 4}deg)`;
+    const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 1 / 60;
+    lastTime = time;
+    let moving = false;
+    for (const state of states.values()) {
+      if (!state.surface.isConnected) {
+        reset(state);
+        if (active === state) active = null;
+        continue;
+      }
+      const xMoving = step(state.x, state.targetX, dt);
+      const yMoving = step(state.y, state.targetY, dt);
+      const depthMoving = step(state.depth, state.targetDepth, dt);
+      const x = state.x.value,
+        y = state.y.value,
+        depth = state.depth.value;
+      if (state.photo) {
+        state.photo.style.transform = `perspective(1100px) translate3d(${-x * 10}px,${-y * 7}px,0) rotateX(${-y * 3}deg) rotateY(${x * 3}deg) scale(${1 + depth * 0.13})`;
+      }
+      if (state.glint)
+        state.glint.style.transform = `translate3d(${x * 28}%,${y * 18}%,0) rotate(-18deg)`;
+      if (!state.targetDepth && !xMoving && !yMoving && !depthMoving)
+        reset(state);
+      else moving ||= xMoving || yMoving || depthMoving;
     }
-    if (photo) {
-      photo.style.transform = `perspective(1100px) translate3d(${-nx * 10}px,${-ny * 7}px,0) rotateX(${-ny * 3}deg) rotateY(${nx * 3}deg) scale(1.13)`;
-    }
-    if (glint)
-      glint.style.transform = `translate3d(${nx * 28}%,${ny * 18}%,0) rotate(-18deg)`;
+    if (moving) schedule();
+    else lastTime = 0;
+  }
+
+  function release() {
+    if (!active) return;
+    active.targetX = active.targetY = active.targetDepth = 0;
+    active.surface.classList.remove("has-depth");
+    active = null;
+    schedule();
   }
 
   root.addEventListener(
     "pointermove",
     (event) => {
       if (!enabled.matches || event.pointerType !== "mouse") return;
-      const next = event.target.closest(
-        ".portfolio-hit,.rl-hero,.rl-preview,.journal-photo,.rl-map-fixture",
+      const surface = event.target.closest?.(selector);
+      if (!surface || !root.contains(surface)) return release();
+      const rect = surface.getBoundingClientRect();
+      if (!rect.width || !rect.height) return release();
+      if (active?.surface !== surface) {
+        release();
+        let state = states.get(surface);
+        if (!state) {
+          const axis = () => ({ value: 0, velocity: 0 });
+          state = {
+            surface,
+            photo: surface.querySelector("img"),
+            glint: surface.querySelector(".photo-glint"),
+            x: axis(),
+            y: axis(),
+            depth: axis(),
+            targetX: 0,
+            targetY: 0,
+            targetDepth: 0,
+          };
+          states.set(surface, state);
+        }
+        active = state;
+        surface.classList.add("has-depth");
+      }
+      active.targetX = Math.max(
+        -1,
+        Math.min(1, (2 * (event.clientX - rect.left)) / rect.width - 1),
       );
-      if (!next) {
-        if (surface) clear();
-        return;
-      }
-      if (next !== surface) {
-        clear();
-        surface = next;
-        face = next.querySelector(".portfolio-property");
-        photo = next.querySelector("img");
-        glint = next.querySelector(".photo-glint");
-        next.classList.add("has-depth");
-      }
-      x = event.clientX;
-      y = event.clientY;
-      if (!frame) frame = requestAnimationFrame(paint);
+      active.targetY = Math.max(
+        -1,
+        Math.min(1, (2 * (event.clientY - rect.top)) / rect.height - 1),
+      );
+      active.targetDepth = 1;
+      schedule();
     },
     { passive: true },
   );
   root.addEventListener("pointerout", (event) => {
-    if (surface && !surface.contains(event.relatedTarget)) clear();
+    if (active && !active.surface.contains(event.relatedTarget)) release();
   });
-  root.addEventListener("pointercancel", clear);
-  window.addEventListener("blur", clear);
-  window.addEventListener("scroll", clear, { passive: true, capture: true });
+  root.addEventListener("pointercancel", release);
+  window.addEventListener("blur", release);
+  window.addEventListener("scroll", release, { passive: true, capture: true });
   enabled.addEventListener("change", clear);
 }

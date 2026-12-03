@@ -1,22 +1,17 @@
 /* Shared interaction primitives. Transforms never move the actual hit targets. */
 :root {
   --motion-fast: 150ms;
-  --motion-enter: 200ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-detail: 200ms;
+  --motion-view: 320ms;
+  --motion-spatial: 220ms;
+  --ease-settle: cubic-bezier(0.16, 0, 0.18, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rl-hero,
 .rl-preview,
 .journal-photo {
   isolation: isolate;
   overflow: hidden;
-}
-.rl-hero-photo,
-.rl-preview img,
-.journal-photo img {
-  transition: transform var(--motion-enter) var(--ease-out);
-}
-.has-depth img {
-  will-change: transform;
 }
 .inspection-mode .page-heading,
 .inspection-mode #stats,
@@ -38,17 +33,6 @@
   padding-top: 18px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .main-nav a,
-  .clock button,
-  .action-primary,
-  .preset,
-  .rl-add,
-  .inline-link,
-  .rl-replay {
-    transition:
-      background-color var(--motion-fast) ease,
-      color var(--motion-fast) ease;
-  }
   .rl-preview:hover .rl-preview-open,
   .journal-photo:hover span {
     background: #dbe7ff;
@@ -61,7 +45,20 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
-    animation: dialog-arrives var(--motion-enter) var(--ease-out);
+    animation: dialog-arrives var(--motion-view) var(--ease-out);
+  }
+  .view-arrives {
+    animation: view-arrives var(--motion-view) var(--ease-out);
+  }
+  @keyframes view-arrives {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes dialog-arrives {
     from {
@@ -110,51 +107,47 @@
   border-color: var(--blue);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .portfolio-property,
-  .portfolio-photo img,
-  .rl-map-fixture img,
-  .photo-glint,
-  .rl-hero .rl-deadline {
-    transition:
-      transform var(--motion-enter) var(--ease-out),
-      opacity var(--motion-fast) ease;
+  .photo-glint {
+    transition: opacity var(--motion-fast) var(--ease-out);
   }
   .rl-hero.has-depth .photo-glint {
     opacity: 1;
-  }
-  .rl-hero.has-depth .rl-deadline {
-    transform: translateY(-4px);
   }
   .rl-preview,
   .rl-map-fixture,
   .journal-photo {
     perspective: 900px;
   }
-  :is(
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(
     .demo-launch,
     .rl-add,
     .rl-approve,
     .rl-explore-map,
-    [data-r="next"]
+    .rl-decision-actions button,
+    [data-r="next"],
+    .photo-tools button,
+    .preset,
+    .action-primary,
+    .close,
+    .clock button
   ):enabled {
     transition: transform var(--motion-fast) var(--ease-out);
   }
-  :is(
+  :where(
       .demo-launch,
       .rl-add,
       .rl-approve,
       .rl-explore-map,
-      [data-r="next"]
-    ):enabled:hover {
-    transform: translateY(-2px);
-  }
-  :is(
-      .demo-launch,
-      .rl-add,
-      .rl-approve,
-      .rl-explore-map,
-      [data-r="next"]
+      .rl-decision-actions button,
+      [data-r="next"],
+      .photo-tools button,
+      .preset,
+      .action-primary,
+      .close,
+      .clock button
     ):enabled:active {
-    transform: translateY(1px);
+    transform: scale(0.975);
   }
 }
