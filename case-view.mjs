@@ -66,7 +66,7 @@ function decision(a) {
   }
   const approved = a.status === "approved";
   const waiting = a.pendingEvidenceIds.length > 0;
-  const holdLabel = a.canApprove ? "Awaiting approval" : "Blocked";
+  const holdLabel = approved ? "Cleared" : a.canApprove ? "Awaiting approval" : "Blocked";
   let action = { attr: "data-add-update", label: "Add vendor update" };
   if (a.canRequestEvidence) action = { attr: 'id="request-evidence"', label: "Log evidence request" };
   else if (a.canApprove) action = { attr: 'id="approve"', label: "Approve work order" };
@@ -77,7 +77,7 @@ function decision(a) {
       <p class="rl-overline">Work-order decision</p>
       <h3>${esc(headline)}</h3>
       <dl class="rl-decision-register">
-        <div><dt><span aria-hidden="true">Ⅱ</span> ${holdLabel}</dt><dd>${a.pauses.map(esc).join(", ") || "None"}</dd></div>
+        <div><dt><span aria-hidden="true">${approved ? "✓" : "Ⅱ"}</span> ${holdLabel}</dt><dd>${approved ? "Work-order sign-off" : a.pauses.map(esc).join(", ")}</dd></div>
         <div><dt><span aria-hidden="true">→</span> Can continue</dt><dd>${a.continues.map(esc).join(", ")}</dd></div>
       </dl>
       <p class="rl-summary">${esc(a.nextAction)}</p>
