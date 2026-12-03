@@ -366,3 +366,70 @@
     max-width: 108px;
   }
 }
+
+/* A ruled index lets each selection read as a line in the same document. */
+@media (min-width: 701px) {
+  .portfolio-hit .portfolio-property {
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .portfolio-hit[aria-pressed="true"] .portfolio-property {
+    border-color: transparent;
+    border-inline-start: 3px solid var(--queue-cobalt);
+    background: #edf2ff;
+    box-shadow: none;
+  }
+  .portfolio-photo {
+    border-radius: 2px;
+  }
+}
+@media (min-width: 1200px) {
+  .portfolio-queue {
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+  .portfolio-queue-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 12px;
+  }
+  .portfolio-queue-controls h2 {
+    font: 400 28px/1.1 var(--display);
+  }
+  .portfolio-filter select {
+    font-size: 11px;
+    max-width: 81px;
+  }
+  .portfolio-queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .portfolio-queue-list li {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .portfolio-property {
+    grid-template-columns: 34px minmax(0, 1fr);
+    min-height: 65px;
+    gap: 4px;
+  }
+  .portfolio-photo {
+    height: 44px;
+    min-height: 0;
+    align-self: center;
+  }
+  .portfolio-property-copy {
+    padding: 3px;
+    gap: 5px;
+  }
+  .portfolio-property-address {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}

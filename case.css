@@ -1140,3 +1140,91 @@
     display: none;
   }
 }
+
+/* A property portrait and an open decision sheet share one baseline. */
+.rl-case {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+.rl-case-feature {
+  background: transparent;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(18px, 2.5cqw, 42px);
+}
+.rl-case-feature .rl-hero,
+.rl-view-map .rl-hero,
+.rl-view-history .rl-hero {
+  border-radius: 2px;
+}
+.rl-case-feature .rl-hero-bottom h2,
+.rl-hero-bottom h2 {
+  font: 400 clamp(39px, 5.9cqw, 86px) / 0.98 var(--display);
+  letter-spacing: -0.025em;
+}
+.rl-case-feature .rl-decision {
+  background: transparent;
+  padding: clamp(10px, 2cqw, 28px) 0;
+  align-self: stretch;
+  border-block: 1px solid var(--case-line);
+}
+.rl-case-feature .rl-decision h3 {
+  font: 400 clamp(36px, 4.4cqw, 70px) / 1.02 var(--display);
+  letter-spacing: -0.025em;
+  margin: 13px 0 16px;
+}
+.rl-toolbar {
+  margin-top: clamp(16px, 2cqw, 30px);
+  padding-inline: 0;
+  background: transparent;
+  border-block: 1px solid var(--line);
+}
+.rl-body.rl-overview {
+  padding: clamp(20px, 2.8cqw, 42px) 0;
+}
+.rl-section-head h3 {
+  font: 400 clamp(27px, 3.1cqw, 44px) / 1.12 var(--display);
+  letter-spacing: -0.025em;
+}
+.rl-scope-pane .rl-milestone,
+.rl-scope-pane .rl-evidence-card {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.rl-scope-pane .rl-milestone {
+  padding: 12px 0;
+}
+.rl-scope-pane .rl-evidence-card {
+  padding: 10px 0;
+}
+.rl-scope-pane .rl-evidence-section {
+  margin-top: 24px;
+}
+.rl-map-frame {
+  border-radius: 2px;
+}
+@container (max-width:650px) {
+  .rl-case-feature {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .rl-case-feature .rl-decision {
+    border-block: 0;
+    padding: 17px 2px 3px;
+  }
+  .rl-case-feature .rl-hero-bottom h2 {
+    font-size: clamp(32px, 8.5cqw, 46px);
+  }
+  .rl-case-feature .rl-decision h3 {
+    font-size: 37px;
+    margin: 7px 0 10px;
+  }
+  .rl-toolbar {
+    margin-top: 16px;
+  }
+}

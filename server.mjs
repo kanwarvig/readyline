@@ -6,8 +6,9 @@ const port = Number(process.env.PORT || 4173);
 const files = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html','text/html']],
   ...['app.mjs','engine.mjs','agent-client.mjs','case-view.mjs','ui.mjs','collection-view.mjs','portfolio-view.mjs','motion.mjs','scope-map.mjs','replay.mjs'].map(name => ['/'+name,[name,'text/javascript']]),
-  ...['style.css','portfolio.css','case.css','motion.css','workspace.css','replay.css'].map(name=>['/'+name,[name,'text/css']]),
+  ...['style.css','portfolio.css','case.css','motion.css','workspace.css','replay.css','collection.css'].map(name=>['/'+name,[name,'text/css']]),
   ...['maple','cedar','oak'].map(id=>['/assets/'+id+'.webp',['assets/'+id+'.webp','image/webp']]),
+  ['/assets/instrument-serif.ttf',['assets/instrument-serif.ttf','font/ttf']],
   ['/assets/dm-sans.ttf',['assets/dm-sans.ttf','font/ttf']], ['/kitchen.jpg',['kitchen.jpg','image/jpeg']], ['/hallway.jpg',['hallway.jpg','image/jpeg']]
 ]);
 async function ask(system, content) {

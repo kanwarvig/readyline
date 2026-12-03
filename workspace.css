@@ -135,11 +135,8 @@
   margin-bottom: 22px;
 }
 .page-heading h1 {
-  font:
-    normal clamp(37px, 4.35vw, 71px) / 1.02 Georgia,
-    "Times New Roman",
-    serif;
-  letter-spacing: -0.055em;
+  font: 400 clamp(48px, 5.3vw, 84px) / 0.96 var(--display);
+  letter-spacing: -0.035em;
   color: var(--ink);
 }
 .page-heading p {
@@ -287,5 +284,46 @@
   }
   textarea {
     font-size: 16px;
+  }
+}
+
+/* The desk is laid out as a folio: a running title, index, and open case. */
+.page-heading {
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: clamp(16px, 1.8vw, 28px);
+  margin-bottom: clamp(16px, 1.8vw, 28px);
+}
+.page-heading p {
+  max-width: 48ch;
+  line-height: 1.5;
+}
+@media (min-width: 1200px) {
+  .workspace {
+    grid-template-columns: clamp(160px, 13vw, 205px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(24px, 2.5vw, 40px);
+  }
+  .workspace #homes {
+    position: sticky;
+    top: 16px;
+  }
+  .page-heading {
+    align-items: end;
+  }
+  .page-heading > div:first-child {
+    display: flex;
+    align-items: end;
+    gap: clamp(30px, 4vw, 72px);
+  }
+  .page-heading p {
+    max-width: 260px;
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .page-heading {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
   }
 }

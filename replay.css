@@ -285,3 +285,7 @@
     margin-left: 9px;
   }
 }
+.rl-play h2 {
+  font: 400 clamp(32px, 4.2vw, 48px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+}

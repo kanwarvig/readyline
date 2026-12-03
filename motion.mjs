@@ -48,7 +48,7 @@ export function attachPointerDepth(root) {
     (event) => {
       if (!enabled.matches || event.pointerType !== "mouse") return;
       const next = event.target.closest(
-        ".portfolio-hit,.rl-hero,.rl-preview,.library-photo,.rl-map-fixture",
+        ".portfolio-hit,.rl-hero,.rl-preview,.journal-photo,.rl-map-fixture",
       );
       if (!next) {
         if (surface) clear();
