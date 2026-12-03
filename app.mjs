@@ -310,7 +310,7 @@ $("#case").addEventListener("click", (e) => {
     $("#case")
       .querySelector('.rl-tabs [data-view="' + view + '"]')
       .focus({ preventScroll: true });
-  } else if (button.id === "add-update") openUpdate();
+  } else if (button.id === "add-update" || button.hasAttribute("data-add-update")) openUpdate();
   else if (button.id === "request-evidence")
     record({ type: "request-evidence", homeId: selected });
   else if (button.id === "approve")

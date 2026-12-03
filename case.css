@@ -1256,3 +1256,67 @@
   border-top: 1px solid var(--line);
   padding-top: 9px;
 }
+
+/* Decision register shares the evidence ledger's baseline and ink. */
+.rl-decision-register {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  font-family: var(--sans);
+}
+.rl-decision-register > div + div {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+.rl-decision-register > div:first-child { padding-inline-end: 10px; }
+.rl-decision-register dt {
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.rl-decision-register dt span { margin-inline-end: 3px; }
+.rl-decision-register dd {
+  margin: 4px 0 0;
+  font-size: clamp(14px, 1.5cqw, 20px);
+  line-height: 1.24;
+  color: var(--ink);
+}
+.rl-decision-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 2px;
+  color: white;
+  font: 650 14px/1.25 var(--sans);
+  cursor: pointer;
+}
+.rl-decision-actions button:hover { background: var(--navy); }
+.rl-decision-actions button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+.rl-view-order .rl-toolbar .rl-add {
+  background: transparent;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.rl-view-order .rl-toolbar .rl-add:hover { border-color: var(--navy); }
+.rl-scope-pane > .rl-evidence-section:first-child { margin-top: 0; }
+
+body:has(.rl-view-order) .demo-launch {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--navy);
+  border-radius: 2px;
+}
+body:has(.rl-view-order) .demo-launch:hover { border-color: currentColor; }
+body:has(.rl-view-order) .demo-launch i { border-left-color: currentColor; }

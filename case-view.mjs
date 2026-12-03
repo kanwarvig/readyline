@@ -31,11 +31,6 @@ function masthead(home, assessment) {
 function sectionHead(title, detail = "") {
   return `<div class="rl-section-head"><h3>${title}</h3>${detail ? "<span>" + detail + "</span>" : ""}</div>`;
 }
-function milestone(label, items, modifier) {
-  return `<section class="rl-milestone rl-${modifier}"><span aria-hidden="true" class="rl-stage-icon">${modifier === "go" ? "↗" : "Ⅱ"}</span>
-    <div><h4>${label}</h4>${items.length ? "<ul>" + items.map((item) => "<li>" + esc(item) + "</li>").join("") + "</ul>" : "<p>Nothing on hold</p>"}</div></section>`;
-}
-
 function evidenceCard(item, home, trace) {
   const source = trace.find((event) => event.id === item.sourceId);
   const hasPhoto =
@@ -60,29 +55,43 @@ function evidenceCard(item, home, trace) {
 }
 
 function decision(a) {
-  const waiting = a.pendingEvidenceIds?.length > 0;
-  const tone = Object.hasOwn(labels, a.status) ? a.status : "review";
-  const label =
-    tone === "blocked" || tone === "review"
-      ? "Current blocker"
-      : "Current decision";
-  return `<section class="rl-decision rl-decision-${tone}" aria-label="Operator decision">
-      <div class="rl-decision-main">
-      <p class="rl-overline"><span class="rl-signal" aria-hidden="true"></span>${label}</p><h3>${esc(a.title)}</h3>
-      <div class="rl-action-line"><strong>Next action</strong><p class="rl-summary">${esc(a.nextAction)}</p></div>
-      ${waiting ? '<p class="rl-request-log"><i aria-hidden="true"></i>Requested · awaiting evidence</p>' : ""}
-      ${a.canRequestEvidence ? '<button class="rl-approve rl-request" type="button" id="request-evidence">Log evidence request <span aria-hidden="true">→</span></button>' : ""}
-      ${a.canApprove ? '<button class="rl-approve" type="button" id="approve">Approve work order <span aria-hidden="true">→</span></button>' : ""}</div>
-      <p class="rl-owner"><span>Owner</span> ${esc(a.owner)}</p>
-    </section>`;
+  const missing = a.evidence.filter(item => !item.verified);
+  let headline = a.title;
+  if (a.title === "Missing evidence" && missing.length === 1) {
+    headline = missing[0].label + " photo missing";
+  } else if (a.status === "blocked") {
+    const delay = a.trace.findLast(event => event.type === "delay" && !event.retracted);
+    const backorder = delay?.text.match(/^([^.!?\n]{1,42}) (?:is|are) on backorder[.!]?($|\s)/i);
+    if (backorder) headline = backorder[1] + " on backorder";
+  }
+  const approved = a.status === "approved";
+  const waiting = a.pendingEvidenceIds.length > 0;
+  const holdLabel = a.canApprove ? "Awaiting approval" : "Blocked";
+  let action = { attr: "data-add-update", label: "Add vendor update" };
+  if (a.canRequestEvidence) action = { attr: 'id="request-evidence"', label: "Log evidence request" };
+  else if (a.canApprove) action = { attr: 'id="approve"', label: "Approve work order" };
+  else if (approved) action = { attr: 'data-view="history"', label: "View approval record" };
+
+  return `<section class="rl-decision rl-decision-${esc(a.status)}" aria-label="Operator decision">
+    <div class="rl-decision-main">
+      <p class="rl-overline">Work-order decision</p>
+      <h3>${esc(headline)}</h3>
+      <dl class="rl-decision-register">
+        <div><dt><span aria-hidden="true">Ⅱ</span> ${holdLabel}</dt><dd>${a.pauses.map(esc).join(", ") || "None"}</dd></div>
+        <div><dt><span aria-hidden="true">→</span> Can continue</dt><dd>${a.continues.map(esc).join(", ")}</dd></div>
+      </dl>
+      <p class="rl-summary">${esc(a.nextAction)}</p>
+      ${waiting ? '<p class="rl-request-log">Request logged · awaiting evidence</p>' : ""}
+      <div class="rl-decision-actions"><button type="button" ${action.attr}>${action.label} <span aria-hidden="true">→</span></button></div>
+    </div>
+    <p class="rl-owner"><span>Owner</span> ${esc(a.owner)}</p>
+  </section>`;
 }
 
 function workOrder(home, a, options) {
   const count = a.evidence.filter((item) => item.verified).length;
   return `<div class="rl-body rl-overview"><div class="rl-ops-split">${scopeMap(home, a, options, true)}
     <aside class="rl-scope-pane">
-      ${sectionHead("Work status")}
-      <div class="rl-milestones">${milestone("Can continue", a.continues, "go")}${milestone("On hold", a.pauses, "hold")}</div>
       <section class="rl-evidence-section">${sectionHead("Scope &amp; evidence", count + " / " + a.evidence.length + " received")}
         <div class="rl-gallery">${a.evidence.map((item) => evidenceCard(item, home, a.trace)).join("")}</div>
       </section>
