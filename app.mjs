@@ -163,7 +163,7 @@ function render(switchingCase = false) {
   $("#overview-panel").hidden = !overview;
   $("#collection").hidden = overview;
   if (!overview) {
-    $("#collection").innerHTML = renderCollection(page, assessed, state);
+    $("#collection").innerHTML = renderCollection(page, assessed, state, { homeId: selected, scopeId });
     revealView(page, $("#collection").firstElementChild);
     const number = location.hash.match(/^#activity\/entry-(\d+)$/)?.[1];
     if (number) {
@@ -175,6 +175,7 @@ function render(switchingCase = false) {
   }
   const visible = filteredProperties(assessed, filter);
   if (visible.length && !visible.some((x) => x.home.id === selected)) {
+    scopeId = undefined;
     selected = visible[0].home.id;
     view = "order";
   }
@@ -193,9 +194,10 @@ function render(switchingCase = false) {
 window.addEventListener("hashchange", () => {
   page = readRoute();
   if (view === "map") view = "order";
-  scopeId = undefined;
+  const previousHome = selected;
   angle = "front";
   applyInspectionRoute();
+  if (selected !== previousHome) scopeId = undefined;
   render();
   if (location.hash === "#replay") $("#launch-replay").click();
 });
@@ -209,6 +211,7 @@ initPhotoViewer();
 document.addEventListener("click", (e) => {
   const home = e.target.closest("[data-open-home]")?.dataset.openHome;
   if (home && state.homes.some((h) => h.id === home)) {
+    if (selected !== home) scopeId = undefined;
     selected = home;
     view = "order";
     filter = "all";
@@ -274,7 +277,7 @@ function switchCase(homeId, nextView, focusSelector) {
     } else if (view === "map" && nextView !== "map") {
       history.replaceState(null, "", "#overview");
     }
-    scopeId = undefined;
+    if (selected !== homeId) scopeId = undefined;
     angle = "front";
     selected = homeId;
     view = nextView;
@@ -419,6 +422,8 @@ $("#confirm-reset").addEventListener("click", () => {
   if (location.hash.startsWith("#inspect/"))
     history.replaceState(null, "", "#overview");
   selected = state.homes[0].id;
+  scopeId = undefined;
+  angle = "front";
   view = "order";
   filter = "all";
   const saved = persist();

@@ -71,13 +71,14 @@ function row({
   metaLabel,
   dateLabel,
   activity = false,
+  current = false,
 }) {
   const archived = Boolean(record?.event.amendedBy);
   const number = record && String(record.number).padStart(3, "0");
   const id = activity
     ? ` id="journal-entry-${record.number}" tabindex="-1"`
     : "";
-  return `<li class="journal-row"${id}${archived ? ' data-archived="true"' : ""}>
+  return `<li class="journal-row"${current ? ' aria-current="true"' : ""}${id}${archived ? ' data-archived="true"' : ""}>
     <span class="journal-ref" aria-label="${number ? "Entry " + number : "No entry yet"}">${number || "—"}</span>
     <div class="journal-entry"><h4>${e(title)}</h4><div class="journal-content">${thumb}<p>${archived ? "<del>" + e(copy) + "</del>" : e(copy)}</p></div>${annotation(record, index)}</div>
     <div class="journal-meta-value" data-label="${metaLabel}">${meta}</div><div class="journal-date" data-label="${dateLabel}">${e(date)}</div></li>`;
@@ -88,7 +89,7 @@ function sheet(labels, rows, ordered = false) {
   return `<div class="journal-sheet"><div class="journal-columns" aria-hidden="true">${labels.map((label) => "<span>" + label + "</span>").join("")}</div><${tag} class="journal-entries">${rows}</${tag}></div>`;
 }
 
-function evidenceLibrary(assessed, index) {
+function evidenceLibrary(assessed, index, selection) {
   let total = 0,
     received = 0;
   const groups = assessed
@@ -106,6 +107,7 @@ function evidenceLibrary(assessed, index) {
             )
             .reverse();
           const current = row({
+            current: home.id === selection?.homeId && item.id === selection.scopeId,
             record,
             index,
             title: item.label,
@@ -198,9 +200,9 @@ function activityLog(assessed, state, index) {
     .join("");
   return `<div class="field-journal field-journal-log"><header class="journal-mast"><h2>Portfolio activity</h2><p>${state.events.length} entries · Latest first</p></header>${groups}</div>`;
 }
-export function renderCollection(page, assessed, state) {
+export function renderCollection(page, assessed, state, selection) {
   const index = makeIndex(assessed, state);
   return page === "activity"
     ? activityLog(assessed, state, index)
-    : evidenceLibrary(assessed, index);
+    : evidenceLibrary(assessed, index, selection);
 }

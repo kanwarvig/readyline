@@ -1,5 +1,5 @@
 import { escapeHTML as esc, dayLabel, eventTitles as titles } from "./ui.mjs";
-import { scopeMap } from "./scope-map.mjs";
+import { scopeMap, selectedEvidence } from "./scope-map.mjs";
 
 const properties = {
   maple: { code: "RL-001", photo: "maple" },
@@ -31,7 +31,7 @@ function masthead(home, assessment) {
 function sectionHead(title, detail = "") {
   return `<div class="rl-section-head"><h3>${title}</h3>${detail ? "<span>" + detail + "</span>" : ""}</div>`;
 }
-function evidenceCard(item, home, trace) {
+function evidenceCard(item, home, trace, selectedId) {
   const source = trace.find((event) => event.id === item.sourceId);
   const hasPhoto =
     home.id === "maple" &&
@@ -50,7 +50,7 @@ function evidenceCard(item, home, trace) {
     media =
       '<div class="rl-placeholder" aria-hidden="true"><span class="rl-photo-icon"></span><span>Awaiting evidence</span></div>';
   }
-  return `<section class="rl-evidence-card">${media}<div class="rl-ev-copy"><div class="rl-ev-status ${item.verified ? "has-record" : "pending-record"}"><i aria-hidden="true"></i>${item.verified ? "Received" : "Missing"}</div>
+  return `<section class="rl-evidence-card" data-evidence-scope="${esc(item.id)}"${item.id === selectedId ? ' aria-current="true"' : ""}>${media}<div class="rl-ev-copy"><div class="rl-ev-status ${item.verified ? "has-record" : "pending-record"}"><i aria-hidden="true"></i>${item.verified ? "Received" : "Missing"}</div>
         <h4>${title}</h4><p>${esc(source?.text || "No completion record for this scope item.")}</p></div></section>`;
 }
 
@@ -88,14 +88,18 @@ function decision(a) {
   </section>`;
 }
 
+function evidenceRegister(home, a, scopeId) {
+  const count = a.evidence.filter(item => item.verified).length;
+  const selectedId = selectedEvidence(a, scopeId).id;
+  return `<aside class="rl-scope-pane"><section class="rl-evidence-section">
+    ${sectionHead("Scope &amp; evidence", count + " / " + a.evidence.length + " received")}
+    <div class="rl-gallery">${a.evidence.map(item => evidenceCard(item, home, a.trace, selectedId)).join("")}</div>
+  </section></aside>`;
+}
+
 function workOrder(home, a, options) {
-  const count = a.evidence.filter((item) => item.verified).length;
   return `<div class="rl-body rl-overview"><div class="rl-ops-split">${scopeMap(home, a, options, true)}
-    <aside class="rl-scope-pane">
-      <section class="rl-evidence-section">${sectionHead("Scope &amp; evidence", count + " / " + a.evidence.length + " received")}
-        <div class="rl-gallery">${a.evidence.map((item) => evidenceCard(item, home, a.trace)).join("")}</div>
-      </section>
-    </aside></div></div>`;
+    ${evidenceRegister(home, a, options.scopeId)}</div></div>`;
 }
 
 function timeline(a) {
@@ -129,7 +133,7 @@ export function renderCase(home, assessment, view = "order", options = {}) {
       ? workOrder(home, assessment, options)
       : selectedView === "history"
         ? timeline(assessment)
-        : scopeMap(home, assessment, options);
+        : `<div class="rl-body rl-inspection-sheet">${scopeMap(home, assessment, options)}${evidenceRegister(home, assessment, options.scopeId)}</div>`;
   const header =
     selectedView === "order"
       ? '<div class="rl-case-feature">' +

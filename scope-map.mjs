@@ -184,9 +184,10 @@ function drawPlan(home, assessment, selected, rear) {
       : room.use === "bath"
         ? "#d9dfd3"
         : "#e1d4ba";
-    // The fixed underlay and shaded vertical edge make the hover lift read as a solid platform.
+    // The shadow stays on the floor as the slab and its furniture rise along world Z.
     surfaces +=
       rect(x, y, w, d, 0.015, "#8997a7") +
+      `<g class="rl-room-shadow" data-room="${index}" filter="url(#rl-room-shadow)">${rect(x, y, w, d, 0.016, "#263e54")}</g>` +
       `<g class="rl-room-slab" data-room="${index}">
       <g class="rl-raised-edge">${block(x, y, w, d, -0.24, 0.265, ["#476483", "#7797b1", fill])}</g>`;
     surfaces += rect(x, y, w, d, 0.025, fill, grout);
@@ -312,24 +313,28 @@ function drawPlan(home, assessment, selected, rear) {
         0.37,
       );
       const width = room.label.length * 5.8 + 26;
-      return `<g data-scope-select="${room.scope}" data-room="${rooms.indexOf(room)}" class="rl-map-marker ${focus ? "is-selected" : ""}" role="button" tabindex="0" aria-pressed="${focus}" aria-label="${esc(room.label)} · ${checked ? "evidence received" : "missing evidence"}" transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})">
+      return `<g data-scope-select="${room.scope}" data-room="${rooms.indexOf(room)}" class="rl-map-marker ${focus ? "is-selected" : ""}" role="button" tabindex="0" aria-controls="room-evidence" aria-pressed="${focus}" aria-label="${esc(room.label)} · ${checked ? "evidence received" : "missing evidence"}" transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})">
       <rect x="${-width / 2 - 3}" y="-27" width="${width + 6}" height="38" rx="7" fill="transparent"/><path d="M0 -5v9" stroke="#273d30" stroke-width="1.5"/><circle cy="4" r="2.3" fill="#263e2e"/>
       <rect class="rl-marker-box" x="${-width / 2}" y="-25" width="${width}" height="22" rx="5"/><circle cx="${-width / 2 + 9}" cy="-14" r="3" fill="${checked ? "#a9d7fc" : "#f0b760"}"/>
       <text x="${-width / 2 + 17}" y="-10.5">${esc(room.label)}</text></g>`;
     })
     .join("");
   return `<svg class="rl-floorplan" viewBox="0 0 520 300" role="group" aria-label="Interactive isometric work-order schematic for ${esc(home.address)}">
-    <defs><filter id="rl-model-shadow" x="-20%" y="-30%" width="150%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+    <defs><filter id="rl-room-shadow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="rl-model-shadow" x="-20%" y="-30%" width="150%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
       <linearGradient id="rl-room-sunbeam" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".52" stop-color="#eaf6ff" stop-opacity=".4"/><stop offset="1" stop-color="#4fa8fc" stop-opacity=".48"/></linearGradient></defs>
     <g aria-hidden="true"><g filter="url(#rl-model-shadow)" opacity=".21">${rect(-0.1, 0.05, 12.4, 8.3, -0.7, "#344332")}</g>${surfaces}</g>${hitAreas}${markers}</svg>`;
 }
 
+export function selectedEvidence(assessment, scopeId) {
+  return assessment.evidence.find(item => item.id === scopeId)
+    || assessment.evidence.find(item => !item.verified)
+    || assessment.evidence[0];
+}
+
 export function scopeMap(home, assessment, options = {}, compact = false) {
   const list = assessment.evidence;
-  const selected =
-    list.find((item) => item.id === options.scopeId) ||
-    list.find((item) => !item.verified) ||
-    list[0];
+  const selected = selectedEvidence(assessment, options.scopeId);
   const rear = options.angle === "rear";
   return `<div class="rl-body rl-map-body${compact ? " rl-map-inline" : ""}">
     <div class="rl-section-head"><h3>Scope map</h3><span>Fictional floor plan</span></div>
@@ -337,8 +342,8 @@ export function scopeMap(home, assessment, options = {}, compact = false) {
       ${drawPlan(home, assessment, selected.id, rear)}
       <div class="rl-map-legend"><span><i></i>Evidence received</span><span><i></i>Missing evidence</span></div>
     </div>
-    <div class="rl-map-scopes" role="group" aria-label="Select work-order area">${list.map((item) => `<button type="button" data-room="${layouts[home.id].findIndex((room) => room.scope === item.id)}" data-scope-select="${esc(item.id)}" aria-pressed="${selected.id === item.id}">${esc(item.label)}</button>`).join("")}</div>
-    <div class="rl-map-readout">${scopeReadout(home, assessment, selected, compact)}</div>
+    <div class="rl-map-scopes" role="group" aria-label="Select work-order area">${list.map((item) => `<button type="button" data-room="${layouts[home.id].findIndex((room) => room.scope === item.id)}" data-scope-select="${esc(item.id)}" aria-controls="room-evidence" aria-pressed="${selected.id === item.id}">${esc(item.label)}</button>`).join("")}</div>
+    <div id="room-evidence" class="rl-map-readout" role="region" aria-label="Selected room evidence">${scopeReadout(home, assessment, selected, compact)}</div>
     </div>`;
 }
 
@@ -381,10 +386,14 @@ export function selectMapScope(root, home, assessment, scopeId) {
       contour.dataset.selectedContour === scopeId ? "visible" : "hidden",
     );
   }
-  root.querySelector(".rl-map-readout").innerHTML = scopeReadout(
-    home,
-    assessment,
-    item,
-    root.classList.contains("rl-map-inline"),
-  );
+  const readout = root.querySelector(".rl-map-readout");
+  const next = readout.cloneNode(false);
+  next.innerHTML = scopeReadout(home, assessment, item, root.classList.contains("rl-map-inline"));
+  next.classList.add("rl-readout-reveal");
+  readout.replaceWith(next);
+
+  for (const row of root.closest(".rl-case").querySelectorAll("[data-evidence-scope]")) {
+    if (row.dataset.evidenceScope === scopeId) row.setAttribute("aria-current", "true");
+    else row.removeAttribute("aria-current");
+  }
 }
