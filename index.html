@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="./portfolio.css" />
     <link rel="stylesheet" href="./case.css" />
     <script type="module" src="./app.mjs"></script>
+    <link rel="stylesheet" href="./motion.css" />
   </head>
   <body>
     <a class="skip" href="#workspace-main">Skip to workspace</a>
@@ -148,7 +149,20 @@
           ×
         </button>
       </div>
-      <img id="photo-image" alt="" />
+      <div
+        class="inspection-window"
+        tabindex="0"
+        aria-label="Photo viewport. When enlarged, scroll to inspect the photo."
+      >
+        <img id="photo-image" alt="" />
+      </div>
+      <div class="photo-tools">
+        <span>Magnification</span>
+        <div role="group" aria-label="Photo magnification">
+          <button type="button" data-zoom="1" aria-pressed="true">Fit</button
+          ><button type="button" data-zoom="2" aria-pressed="false">2×</button>
+        </div>
+      </div>
     </dialog>
     <noscript>Enable JavaScript to run the simulation.</noscript>
   </body>

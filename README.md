@@ -1,8 +1,8 @@
 # Readyline
 
-[Try the live simulator](https://kanwarvig.github.io/readyline/)
+[Try the live simulator](https://kanwarvig.github.io/readyline/) · [Open the interactive Maple inspection](https://kanwarvig.github.io/readyline/#inspect/maple)
 
-![Readyline portfolio overview showing the property queue and Maple work order](assets/workspace-preview.webp)
+[![Interactive Maple scope map highlighting the missing hallway evidence](assets/scope-inspection.webp)](https://kanwarvig.github.io/readyline/#inspect/maple)
 
 A contractor says a flooring job is finished. The work order includes a kitchen and a hallway, but the completion photo only covers the kitchen. What should the operator approve?
 
@@ -10,7 +10,7 @@ Readyline is an independent portfolio project about repair closeout. Three ficti
 
 ## Try the two-minute case
 
-1. Open Maple and compare the contractor's completion claim with the two items in the agreed scope.
+1. Open Maple’s scope map, select the hallway, and compare the contractor's completion claim with the two items in the agreed scope.
 2. Log the outstanding evidence request, then supply the simulated hallway evidence. Review the evidence and approve the work order.
 3. Enter a correction that the last vendor update was for the wrong property. See which evidence and approval are now invalid.
 4. Advance the simulation a day and reload. The decision history survives in the same browser. Replay a delivery to check that the event is recorded only once.
@@ -27,7 +27,7 @@ The demo stores scenario data in browser local storage. The clock is simulated a
 
 Overview brings the portfolio status distribution, filterable property queue and selected work order into one view. Evidence opens a portfolio-wide library with full-size fixture inspection. Activity log shows corrections, approvals and day changes across homes and links each entry back to its work order.
 
-The page shell owns navigation and dialogs. Portfolio, case and collection modules render views from the same assessment and event history. Shared UI tokens define typography, surfaces, spacing and interactive colors. Browser routes support direct links to the evidence and activity views. Saved scenarios from version one remain compatible.
+The page shell owns navigation and dialogs. Portfolio, case and collection modules render views from the same assessment and event history. Shared UI tokens define typography, surfaces, spacing and interactive colors. Each home also has an illustrative isometric scope map. Select a work area to inspect its evidence, change perspective, or log a missing-evidence request. The photo inspector offers full-frame and double magnification. Browser routes support direct links to individual inspection maps, evidence and activity. Pointer-dependent effects switch off on touch and with reduced motion. Saved scenarios from version one remain compatible.
 
 ## Run locally
 

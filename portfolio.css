@@ -84,19 +84,33 @@
   border: 1px solid var(--portfolio-line);
   border-radius: 10px;
   transition:
-    background 0.16s ease,
-    border-color 0.16s ease;
-}
-
-.portfolio-property:hover {
-  background: #f4f2eb;
-  border-color: #9da992;
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .portfolio-property[aria-pressed="true"] {
   border-color: #526646;
   background: #edf1df;
   box-shadow: inset 3px 0 #718650;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-property:hover {
+    background: #f5f6eb;
+    border-color: #9da992;
+    box-shadow: 0 5px 14px #223d2411;
+    transform: translateY(-1px);
+  }
+
+  .portfolio-property[aria-pressed="true"]:hover {
+    background: #e9efd8;
+    border-color: #526646;
+    box-shadow:
+      inset 3px 0 #718650,
+      0 5px 14px #223d2414;
+  }
 }
 
 .portfolio-property:focus-visible,
@@ -183,7 +197,9 @@
   gap: clamp(18px, 3vw, 42px);
   padding: clamp(16px, 2.5vw, 27px);
   border-radius: inherit;
-  background: var(--portfolio-forest);
+  background:
+    radial-gradient(100% 170% at 43% -85%, #79915a72, transparent 77%),
+    linear-gradient(120deg, var(--portfolio-forest), #13271e);
   color: #faf9ee;
 }
 
@@ -212,18 +228,138 @@
 
 .portfolio-health-bar {
   display: flex;
-  gap: 3px;
-  height: 13px;
-  margin: 8px 0 10px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #3a5041;
+  gap: 4px;
+  min-height: 34px;
+  margin: 8px 0 9px;
+  padding: 4px;
+  border: 1px solid #a6b79b3d;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #101e17, #203927);
+  box-shadow:
+    inset 0 3px 7px #0c1710b3,
+    0 1px #e7ffca1a;
 }
 
-.portfolio-health-bar > span {
+.portfolio-health-segment {
+  position: relative;
+  display: grid;
   flex: var(--portfolio-weight) 1 0%;
-  min-width: 2px;
-  background: var(--status-segment, #668375);
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 4px;
+}
+
+.portfolio-health-face {
+  display: grid;
+  place-items: center;
+  padding-bottom: 3px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--status-segment) 84%, white);
+  color: #17271a;
+  background:
+    linear-gradient(118deg, #fff5, #fff2 25%, transparent 42%),
+    linear-gradient(180deg, #ffffff21, transparent 46%, #0d1f1219),
+    var(--status-segment);
+  box-shadow:
+    inset 0 1px #ffffff70,
+    inset 0 -4px #122c2040;
+  font: 750 0.76rem/1 var(--mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+
+.portfolio-health-segment:focus-visible {
+  z-index: 1;
+  outline: 2px solid #e9f6bf;
+  outline-offset: 2px;
+}
+
+.portfolio-health-segment:focus-visible .portfolio-health-face {
+  filter: brightness(1.11);
+}
+
+.portfolio-health-tooltip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  width: 174px;
+  max-width: calc(100vw - 48px);
+  padding: 9px 10px;
+  border: 1px solid #b8c4ac;
+  border-radius: 6px;
+  background: #fffdf5;
+  box-shadow: 0 8px 26px #09150980;
+  color: #435340;
+  font-size: 0.69rem;
+  line-height: 1.4;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(var(--tooltip-offset, -50%), 3px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 160ms;
+}
+
+.portfolio-health-tooltip::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 8px;
+  content: "";
+}
+
+.portfolio-tooltip-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 8px;
+  margin-bottom: 3px;
+  color: #213925;
+}
+
+.portfolio-tooltip-heading b {
+  font-size: 0.76rem;
+}
+
+.portfolio-health-segment:first-child:not(:only-child)
+  .portfolio-health-tooltip {
+  left: 0;
+  --tooltip-offset: 0%;
+}
+
+.portfolio-health-segment:last-child:not(:only-child)
+  .portfolio-health-tooltip {
+  right: 0;
+  left: auto;
+  --tooltip-offset: 0%;
+}
+
+.portfolio-health-segment:focus-visible .portfolio-health-tooltip {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(var(--tooltip-offset, -50%), 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-health-segment:hover {
+    z-index: 1;
+  }
+
+  .portfolio-health-segment:hover .portfolio-health-face {
+    filter: brightness(1.11);
+    transform: translateY(-1px);
+  }
+
+  .portfolio-health-segment:hover .portfolio-health-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(var(--tooltip-offset, -50%), 0);
+  }
 }
 
 .portfolio-health-key {
@@ -335,8 +471,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-property {
+  .portfolio-property,
+  .portfolio-health-face,
+  .portfolio-health-tooltip {
     transition: none;
+  }
+
+  .portfolio-property:hover,
+  .portfolio-health-segment:hover .portfolio-health-face {
+    transform: none;
   }
 }
 
@@ -361,6 +504,9 @@
     scrollbar-width: thin;
     scrollbar-color: #b4bfae transparent;
     padding-bottom: 4px;
+  }
+  .portfolio-property:focus-visible {
+    outline-offset: -3px;
   }
   .portfolio-queue-list > li {
     flex: 0 0 min(215px, 80%);

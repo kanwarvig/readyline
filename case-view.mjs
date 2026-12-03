@@ -1,4 +1,5 @@
 import { escapeHTML as esc, dayLabel, eventTitles as titles } from "./ui.mjs";
+import { scopeMap } from "./scope-map.mjs";
 
 const properties = {
   maple: { code: "RL-001", photo: "maple" },
@@ -20,7 +21,7 @@ function masthead(home, assessment) {
   return `<header class="rl-hero" aria-label="Selected property">
     <img class="rl-hero-photo" src="./assets/${property.photo}.webp" alt="" fetchpriority="high">
     <div class="rl-hero-content">
-      <div class="rl-hero-top"><span class="rl-property-code">Property ${property.code}</span><span class="rl-badge rl-${status}"><i aria-hidden="true"></i>${labels[status]}</span></div>
+      <div class="rl-hero-top"><div class="rl-property-actions"><span class="rl-property-code">Property ${property.code}</span><button class="rl-explore-map" type="button" data-view="map"><span aria-hidden="true">◇</span> Explore scope map</button></div><span class="rl-badge rl-${status}"><i aria-hidden="true"></i>${labels[status]}</span></div>
       <div class="rl-hero-bottom"><div><h2>${esc(home.address)}</h2><p><span class="rl-pin" aria-hidden="true"></span>${esc(home.city)}</p></div>
       <div class="rl-deadline"><span>Listing target</span><strong>${esc(home.target)}</strong></div></div>
     </div>
@@ -102,13 +103,20 @@ function timeline(a) {
   );
 }
 
-export function renderCase(home, assessment, view = "order") {
-  const selectedView = view === "history" ? "history" : "order";
+export function renderCase(home, assessment, view = "order", options = {}) {
+  const selectedView = ["history", "map"].includes(view) ? view : "order";
+  const content =
+    selectedView === "order"
+      ? workOrder(home, assessment)
+      : selectedView === "history"
+        ? timeline(assessment)
+        : scopeMap(home, assessment, options);
   return `<article class="rl-case">${masthead(home, assessment)}
     <div class="rl-toolbar">
       <nav class="rl-tabs" aria-label="Case view">
         <button type="button" data-view="order" aria-pressed="${selectedView === "order"}">Work order</button>
+        <button type="button" data-view="map" aria-pressed="${selectedView === "map"}">Scope map</button>
         <button type="button" data-view="history" aria-pressed="${selectedView === "history"}">Event history</button>
       </nav><button class="rl-add" type="button" id="add-update"><span aria-hidden="true">＋</span> Add update</button>
-    </div>${selectedView === "order" ? workOrder(home, assessment) : timeline(assessment)}</article>`;
+    </div>${content}</article>`;
 }

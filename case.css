@@ -655,3 +655,230 @@
     font-size: 16px;
   }
 }
+.rl-property-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.rl-explore-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #d6ef8880;
+  border-radius: 5px;
+  padding: 4px 8px;
+  line-height: 1.4;
+  font-size: 11px;
+  font-weight: 650;
+  background: #20362ce8;
+  color: #e4f6b7;
+}
+.rl-explore-map:hover {
+  background: #2e4937;
+}
+.rl-map-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #ccd5c5;
+  border-radius: 10px;
+  padding: 30px 12px 28px;
+  background-color: #ecf0e7;
+  background-image:
+    radial-gradient(#a9b9a575 0.7px, transparent 0.85px),
+    radial-gradient(ellipse at 50% 48%, #f8f9ee 0, transparent 66%);
+  background-size:
+    15px 15px,
+    100% 100%;
+}
+.rl-floorplan {
+  width: 100%;
+  height: auto;
+  max-height: 350px;
+  display: block;
+  overflow: visible;
+}
+.rl-map-controls {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  top: 9px;
+  display: flex;
+  border: 1px solid #c6d0bd;
+  border-radius: 5px;
+  padding: 2px;
+  background: #f9fbf4e8;
+}
+.rl-map-controls button {
+  border: 0;
+  border-radius: 3px;
+  padding: 4px 8px;
+  background: transparent;
+  color: #445a4b;
+  font-size: 11px;
+  font-weight: 620;
+}
+.rl-map-controls button[aria-pressed="true"] {
+  background: #284c39;
+  color: white;
+}
+.rl-map-marker {
+  cursor: pointer;
+  outline: none;
+}
+.rl-map-marker .rl-marker-box {
+  fill: #395442;
+  stroke: #edf7e8;
+  stroke-width: 0.8;
+}
+.rl-map-marker text {
+  font: 650 10px/1 var(--sans, system-ui);
+  fill: #fff;
+  pointer-events: none;
+}
+.rl-map-marker.is-selected .rl-marker-box,
+.rl-map-marker:focus-visible .rl-marker-box {
+  fill: #173c2d;
+  stroke: #c7e975;
+  stroke-width: 2;
+}
+.rl-map-marker:hover .rl-marker-box {
+  fill: #173c2d;
+}
+.rl-map-marker:focus-visible .rl-marker-box {
+  stroke: #1a6114;
+  stroke-width: 3;
+}
+.rl-map-legend {
+  position: absolute;
+  display: flex;
+  gap: 12px;
+  bottom: 10px;
+  left: 14px;
+  color: #344a3a;
+  font: 500 10px/1.2 var(--rl-mono);
+}
+.rl-map-legend span,
+.rl-map-scopes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rl-map-legend i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #c7d8ad;
+  border: 1px solid #92a783;
+}
+.rl-map-legend span:nth-child(2) i {
+  background: #eed5a0;
+  border-color: #bea170;
+}
+.rl-map-scopes {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.rl-map-scopes button {
+  padding: 6px 11px;
+  border-radius: 20px;
+  border: 1px solid #cad4c6;
+  background: var(--rl-paper);
+  color: #3c5543;
+  font-size: 12px;
+}
+.rl-map-scopes button[aria-pressed="true"] {
+  color: var(--rl-forest);
+  border-color: #8da486;
+  font-weight: 650;
+  background: #eaf1da;
+}
+.rl-map-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid var(--rl-border);
+  border-radius: 8px;
+}
+.rl-map-copy h4 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.rl-map-copy p {
+  font-size: 13px;
+  color: var(--rl-muted);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.rl-map-copy small {
+  display: block;
+  font: 10px/1.5 var(--rl-mono);
+  color: var(--rl-muted);
+  margin-top: 5px;
+}
+.rl-map-fixture {
+  position: relative;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  padding: 0;
+  flex: 0 0 min(125px, 28%);
+  background: #253d2b;
+  color: white;
+}
+.rl-map-fixture img {
+  display: block;
+  width: 100%;
+  height: 85px;
+  object-fit: cover;
+}
+.rl-map-fixture span {
+  position: absolute;
+  inset: auto 0 0;
+  background: #1a352ce8;
+  padding: 4px 2px;
+  font-size: 10px;
+  font-weight: 620;
+  color: white;
+}
+@media (max-width: 500px) {
+  .rl-hero-top {
+    align-items: flex-start !important;
+  }
+  .rl-property-actions {
+    gap: 4px;
+  }
+  .rl-explore-map {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+  .rl-tabs {
+    gap: 10px !important;
+  }
+  .rl-toolbar {
+    padding: 0 10px !important;
+    gap: 4px !important;
+  }
+  .rl-tabs button {
+    font-size: 11px !important;
+  }
+  .rl-map-frame {
+    padding: 30px 4px 27px;
+  }
+  .rl-map-legend {
+    font-size: 9px;
+    left: 8px;
+    gap: 8px;
+  }
+  .rl-map-detail {
+    padding: 10px;
+  }
+  .rl-map-fixture img {
+    height: 72px;
+  }
+}

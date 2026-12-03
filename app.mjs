@@ -1,3 +1,4 @@
+import { attachPointerDepth } from "./motion.mjs";
 import { initialState, reduce, assessment } from "./engine.mjs";
 import { parseUpdate } from "./agent-client.mjs";
 
@@ -46,6 +47,22 @@ let state = readState(),
   view = "order",
   noticeTimer,
   dialogHome;
+
+let scopeId,
+  angle = "front";
+function applyInspectionRoute() {
+  const id = location.hash.split("/")[1];
+  if (
+    location.hash.startsWith("#inspect/") &&
+    state.homes.some((h) => h.id === id)
+  ) {
+    selected = id;
+    view = "map";
+    filter = "all";
+  }
+}
+applyInspectionRoute();
+attachPointerDepth(document.body);
 
 function readState() {
   const base = initialState();
@@ -107,7 +124,9 @@ function render() {
   }));
   const [name, title, description] = pages[page];
   document.title = title + " · Readyline";
-  $("#crumb").textContent = name;
+  const inspection = page === "overview" && view === "map";
+  document.body.classList.toggle("inspection-mode", inspection);
+  $("#crumb").textContent = inspection ? "Scope inspection" : name;
   $("#page-title").textContent = title;
   $("#page-note").textContent = description;
   $("#clock-day").textContent = dayLabel(state.day);
@@ -130,11 +149,18 @@ function render() {
   $("#stats").innerHTML = renderBriefing(assessed, state);
   $("#homes").innerHTML = renderQueue(assessed, selected, filter);
   $("#case").innerHTML = visible.length
-    ? renderCase(activeHome(), assessment(state, selected), view)
+    ? renderCase(activeHome(), assessment(state, selected), view, {
+        scopeId,
+        angle,
+      })
     : '<div class="case-empty"><h2>No work orders in this queue</h2><button class="inline-link" id="show-all">View all properties →</button></div>';
 }
 window.addEventListener("hashchange", () => {
   page = readRoute();
+  if (view === "map") view = "order";
+  scopeId = undefined;
+  angle = "front";
+  applyInspectionRoute();
   render();
 });
 $("#homes").addEventListener("change", (e) => {
@@ -143,6 +169,15 @@ $("#homes").addEventListener("change", (e) => {
   render();
   $("#queue-filter").focus({ preventScroll: true });
 });
+function setPhotoZoom(value) {
+  const viewport = $(".inspection-window");
+  viewport.classList.toggle("magnified", value === "2");
+  viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+  viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+  for (const b of document.querySelectorAll("[data-zoom]"))
+    b.setAttribute("aria-pressed", b.dataset.zoom === value);
+}
+$("#photo-dialog").addEventListener("close", () => setPhotoZoom("1"));
 document.addEventListener("click", (e) => {
   const photo = e.target.closest("[data-photo]")?.dataset.photo;
   if (photo && ["kitchen", "hallway"].includes(photo)) {
@@ -154,6 +189,8 @@ document.addEventListener("click", (e) => {
       "Synthetic evidence example of " + name.toLowerCase();
     $("#photo-dialog").showModal();
   }
+  const zoomButton = e.target.closest("[data-zoom]");
+  if (zoomButton) setPhotoZoom(zoomButton.dataset.zoom);
   const home = e.target.closest("[data-open-home]")?.dataset.openHome;
   if (home && state.homes.some((h) => h.id === home)) {
     selected = home;
@@ -212,14 +249,47 @@ $("#homes").addEventListener("click", (e) => {
     .querySelector('[data-home="' + selected + '"]')
     .focus({ preventScroll: true });
 });
+$("#case").addEventListener("keydown", (event) => {
+  const marker = event.target.closest("g[data-scope-select]");
+  if (marker && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    if (!event.repeat)
+      marker.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  }
+});
 $("#case").addEventListener("click", (e) => {
+  const scopeControl = e.target.closest("[data-scope-select]");
+  const angleControl = e.target.closest("[data-map-angle]");
+  if (scopeControl || angleControl) {
+    if (scopeControl) scopeId = scopeControl.dataset.scopeSelect;
+    if (angleControl) angle = angleControl.dataset.mapAngle;
+    render();
+    const attr = scopeControl ? "data-scope-select" : "data-map-angle";
+    const value = scopeControl ? scopeId : angle;
+    const targets = [...$("#case").querySelectorAll("[" + attr + "]")];
+    targets
+      .find(
+        (el) =>
+          el.tagName === (scopeControl || angleControl).tagName &&
+          el.getAttribute(attr) === value,
+      )
+      ?.focus({ preventScroll: true });
+    return;
+  }
   const button = e.target.closest("button");
   if (!button) return;
   if (button.dataset.view) {
+    if (button.dataset.view === "map" && view !== "map") {
+      history.pushState(null, "", "#inspect/" + selected);
+      scopeId = undefined;
+      angle = "front";
+    } else if (button.dataset.view !== "map" && view === "map") {
+      history.replaceState(null, "", "#overview");
+    }
     view = button.dataset.view;
     render();
     $("#case")
-      .querySelector('[data-view="' + view + '"]')
+      .querySelector('.rl-tabs [data-view="' + view + '"]')
       .focus({ preventScroll: true });
   } else if (button.id === "add-update") openUpdate();
   else if (button.id === "request-evidence")
@@ -286,6 +356,8 @@ document
 $("#reset").addEventListener("click", () => $("#reset-dialog").showModal());
 $("#confirm-reset").addEventListener("click", () => {
   state = initialState();
+  if (location.hash.startsWith("#inspect/"))
+    history.replaceState(null, "", "#overview");
   selected = state.homes[0].id;
   view = "order";
   filter = "all";

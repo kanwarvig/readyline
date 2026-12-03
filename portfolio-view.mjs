@@ -1,8 +1,24 @@
 const stages = [
-  { id: "blocked", label: "Blocked" },
-  { id: "review", label: "Needs review" },
-  { id: "ready", label: "Ready for QC" },
-  { id: "approved", label: "Approved" },
+  {
+    id: "blocked",
+    label: "Blocked",
+    detail: "Waiting on a vendor or schedule change.",
+  },
+  {
+    id: "review",
+    label: "Needs review",
+    detail: "Evidence or clarification is still needed.",
+  },
+  {
+    id: "ready",
+    label: "Ready for QC",
+    detail: "Evidence is in. A human can review and sign off.",
+  },
+  {
+    id: "approved",
+    label: "Approved",
+    detail: "The work order has been signed off.",
+  },
 ];
 
 const labels = Object.fromEntries(stages.map(({ id, label }) => [id, label]));
@@ -68,10 +84,17 @@ export function renderBriefing(assessed, state) {
   const approvals = assessed.filter(({ a }) => a.canApprove).length;
   const segments = stages
     .filter(({ id }) => counts[id] > 0)
-    .map(
-      ({ id }) =>
-        `<span data-stage="${id}" style="--portfolio-weight:${counts[id]}"></span>`,
-    )
+    .map(({ id, label, detail }) => {
+      const count = counts[id];
+      const caption = `${count} of ${assessed.length} ${assessed.length === 1 ? "property" : "properties"}`;
+      return `<div class="portfolio-health-segment" data-stage="${id}" style="--portfolio-weight:${count}" tabindex="0" role="group" aria-label="${label}, ${caption}" aria-describedby="portfolio-detail-${id}">
+        <span class="portfolio-health-face" aria-hidden="true"><span>${count}</span></span>
+        <span class="portfolio-health-tooltip" role="tooltip">
+          <span class="portfolio-tooltip-heading" aria-hidden="true"><b>${label}</b><span>${caption}</span></span>
+          <span id="portfolio-detail-${id}">${detail}</span>
+        </span>
+      </div>`;
+    })
     .join("");
   const key = stages
     .map(
@@ -88,7 +111,7 @@ export function renderBriefing(assessed, state) {
     </div>
     <div class="portfolio-health">
       <p class="portfolio-kicker">WORK ORDER STATUS</p>
-      <div class="portfolio-health-bar" aria-hidden="true">${segments}</div>
+      <div class="portfolio-health-bar" role="group" aria-label="Portfolio status distribution">${segments}</div>
       <ul class="portfolio-health-key" aria-label="Work orders by status">${key}</ul>
     </div>
     <dl class="portfolio-briefing-metrics">
