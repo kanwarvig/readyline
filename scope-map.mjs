@@ -211,18 +211,21 @@ function drawPlan(home, assessment, selected, rear) {
         );
       }
     }
-    if (room.scope === selected)
-      surfaces += polygon(
-        [
-          [x + 0.09, y + 0.09, 0.05],
-          [x + w - 0.09, y + 0.09, 0.05],
-          [x + w - 0.09, y + d - 0.09, 0.05],
-          [x + 0.09, y + d - 0.09, 0.05],
-        ],
-        "none",
-        "#225fac",
-        1.75,
-      );
+    if (room.scope)
+      surfaces +=
+        `<g data-selected-contour="${room.scope}" visibility="${room.scope === selected ? "visible" : "hidden"}">` +
+        polygon(
+          [
+            [x + 0.09, y + 0.09, 0.05],
+            [x + w - 0.09, y + 0.09, 0.05],
+            [x + w - 0.09, y + d - 0.09, 0.05],
+            [x + 0.09, y + d - 0.09, 0.05],
+          ],
+          "none",
+          "#225fac",
+          1.75,
+        ) +
+        "</g>";
     surfaces += `<g class="rl-room-light">${rect(x + 0.035, y + 0.035, w - 0.07, d - 0.07, 0.06, "url(#rl-room-sunbeam)", "#285bbb")}</g></g>`;
     furniture(room, index);
   }
@@ -287,7 +290,13 @@ function drawPlan(home, assessment, selected, rear) {
         [x + w, y + d, 0],
         [x, y + d, 0],
       ]);
-      return `<polygon class="rl-room-hit" data-room="${index}" ${scope ? 'data-scope-select="' + scope + '"' : ""} aria-hidden="true" points="${vertices}" fill="transparent"/>`;
+      const contour = scope
+        ? `<g class="rl-still-contour" data-room="${index}" aria-hidden="true" pointer-events="none">
+        <polygon points="${vertices}" fill="none" stroke="var(--canvas)" stroke-width="5" vector-effect="non-scaling-stroke"/>
+        <polygon points="${vertices}" fill="none" stroke="var(--navy)" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      </g>`
+        : "";
+      return `<polygon class="rl-room-hit" data-room="${index}" ${scope ? 'data-scope-select="' + scope + '"' : ""} aria-hidden="true" points="${vertices}" fill="transparent"/>${contour}`;
     })
     .join("");
   const markers = rooms
@@ -322,6 +331,18 @@ export function scopeMap(home, assessment, options = {}, compact = false) {
     list.find((item) => !item.verified) ||
     list[0];
   const rear = options.angle === "rear";
+  return `<div class="rl-body rl-map-body${compact ? " rl-map-inline" : ""}">
+    <div class="rl-section-head"><h3>Scope map</h3><span>Fictional floor plan</span></div>
+    <div class="rl-map-frame"><div class="rl-map-controls" role="group" aria-label="Map perspective">${["front", "rear"].map((angle) => `<button data-map-angle="${angle}" type="button" aria-pressed="${rear === (angle === "rear")}">${angle === "front" ? "Front" : "Rear"} view</button>`).join("")}</div>
+      ${drawPlan(home, assessment, selected.id, rear)}
+      <div class="rl-map-legend"><span><i></i>Evidence received</span><span><i></i>Missing evidence</span></div>
+    </div>
+    <div class="rl-map-scopes" role="group" aria-label="Select work-order area">${list.map((item) => `<button type="button" data-room="${layouts[home.id].findIndex((room) => room.scope === item.id)}" data-scope-select="${esc(item.id)}" aria-pressed="${selected.id === item.id}">${esc(item.label)}</button>`).join("")}</div>
+    <div class="rl-map-readout">${scopeReadout(home, assessment, selected, compact)}</div>
+    </div>`;
+}
+
+function scopeReadout(home, assessment, selected, compact) {
   const source = assessment.trace.find(
     (event) => event.id === selected.sourceId,
   );
@@ -335,17 +356,35 @@ export function scopeMap(home, assessment, options = {}, compact = false) {
     (pending
       ? "A completion evidence request is logged for this area."
       : "No completion evidence has been recorded for this area.");
-  return `<div class="rl-body rl-map-body${compact ? " rl-map-inline" : ""}">
-    <div class="rl-section-head"><h3>Scope map</h3><span>Fictional floor plan</span></div>
-    <div class="rl-map-frame"><div class="rl-map-controls" role="group" aria-label="Map perspective">${["front", "rear"].map((angle) => `<button data-map-angle="${angle}" type="button" aria-pressed="${rear === (angle === "rear")}">${angle === "front" ? "Front" : "Rear"} view</button>`).join("")}</div>
-      ${drawPlan(home, assessment, selected.id, rear)}
-      <div class="rl-map-legend"><span><i></i>Evidence received</span><span><i></i>Missing evidence</span></div>
-    </div>
-    <div class="rl-map-scopes" role="group" aria-label="Select work-order area">${list.map((item) => `<button type="button" data-room="${layouts[home.id].findIndex((room) => room.scope === item.id)}" data-scope-select="${esc(item.id)}" aria-pressed="${selected.id === item.id}">${esc(item.label)}</button>`).join("")}</div>
-    <section class="rl-map-detail"><div class="rl-map-copy"><span class="rl-ev-status ${selected.verified ? "has-record" : "pending-record"}"><i></i>${selected.verified ? "Evidence received" : pending ? "Evidence requested" : "Missing evidence"}</span>
+  return `<section class="rl-map-detail"><div class="rl-map-copy"><span class="rl-ev-status ${selected.verified ? "has-record" : "pending-record"}"><i></i>${selected.verified ? "Evidence received" : pending ? "Evidence requested" : "Missing evidence"}</span>
       <h4>${esc(selected.label)}</h4><p>${esc(copy)}</p>${source ? "<small>Recorded " + esc(dayLabel(source.day)) + "</small>" : ""}</div>
       ${hasPhoto ? `<button class="rl-map-fixture" type="button" data-photo="${selected.id}" aria-label="Inspect ${esc(selected.label.toLowerCase())} simulated photo"><img src="./${selected.id}.jpg" alt=""><span>Inspect photo ↗</span></button>` : ""}</section>
     ${!compact && !selected.verified && assessment.canRequestEvidence ? '<button type="button" id="request-evidence" class="rl-request">Log evidence request</button>' : ""}
-    ${!compact && assessment.canApprove ? '<button type="button" id="approve" class="rl-approve">Approve work order</button>' : ""}
-    </div>`;
+    ${!compact && assessment.canApprove ? '<button type="button" id="approve" class="rl-approve">Approve work order</button>' : ""}`;
+}
+
+// Change the readout in place so selecting a moving room cannot restart its lift.
+export function selectMapScope(root, home, assessment, scopeId) {
+  const item = assessment.evidence.find((entry) => entry.id === scopeId);
+  if (!item) return;
+  for (const control of root.querySelectorAll(
+    "[data-scope-select][aria-pressed]",
+  )) {
+    const selected = control.dataset.scopeSelect === scopeId;
+    control.setAttribute("aria-pressed", String(selected));
+    if (control.classList.contains("rl-map-marker"))
+      control.classList.toggle("is-selected", selected);
+  }
+  for (const contour of root.querySelectorAll("[data-selected-contour]")) {
+    contour.setAttribute(
+      "visibility",
+      contour.dataset.selectedContour === scopeId ? "visible" : "hidden",
+    );
+  }
+  root.querySelector(".rl-map-readout").innerHTML = scopeReadout(
+    home,
+    assessment,
+    item,
+    root.classList.contains("rl-map-inline"),
+  );
 }

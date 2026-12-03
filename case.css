@@ -73,7 +73,7 @@
 .rl-map-controls,
 .rl-add,
 .rl-approve,
-.rl-map-body > .rl-request {
+.rl-map-readout > .rl-request {
   border-radius: 6px;
 }
 .rl-property-code {
@@ -222,7 +222,7 @@
 }
 .rl-add,
 .rl-approve,
-.rl-map-body > .rl-request {
+.rl-map-readout > .rl-request {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -237,7 +237,7 @@
 }
 .rl-add:hover,
 .rl-approve:hover,
-.rl-map-body > .rl-request:hover {
+.rl-map-readout > .rl-request:hover {
   background: #0032b3;
 }
 .rl-add span {
@@ -365,7 +365,7 @@
   margin-top: 9px !important;
 }
 .rl-approve,
-.rl-map-body > .rl-request {
+.rl-map-readout > .rl-request {
   margin-top: 12px;
 }
 .rl-milestones {
@@ -1087,6 +1087,7 @@
     [data-room="3"] {
     --room-lift: -6px;
     --room-light: 0.8;
+    --room-outline: 1;
   }
 }
 .rl-map-body:has(
@@ -1107,6 +1108,7 @@
   [data-room="3"] {
   --room-lift: -6px;
   --room-light: 0.8;
+  --room-outline: 1;
 }
 .rl-room-slab,
 .rl-room-piece {
@@ -1118,6 +1120,9 @@
 .rl-raised-edge {
   opacity: var(--room-light, 0);
   transition: opacity 160ms ease-out;
+}
+.rl-still-contour {
+  display: none;
 }
 .rl-room-hit {
   pointer-events: fill;
@@ -1131,11 +1136,13 @@
     transform: none;
     transition: none;
   }
-  .rl-room-light {
-    transition: none;
-  }
+  .rl-room-light,
   .rl-raised-edge {
     display: none;
+  }
+  .rl-still-contour {
+    display: inline;
+    opacity: var(--room-outline, 0);
   }
 }
 

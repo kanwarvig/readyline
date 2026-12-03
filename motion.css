@@ -130,8 +130,8 @@
 .inspection-mode .rl-explore-map {
   display: none;
 }
-.rl-map-body > .rl-request,
-.rl-map-body > .rl-approve {
+.rl-map-readout > .rl-request,
+.rl-map-readout > .rl-approve {
   margin-top: 12px;
 }
 

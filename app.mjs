@@ -1,3 +1,4 @@
+import { selectMapScope } from "./scope-map.mjs";
 import { setupReplay } from "./replay.mjs";
 import { attachPointerDepth } from "./motion.mjs";
 import { initialState, reduce, assessment } from "./engine.mjs";
@@ -276,20 +277,22 @@ $("#case").addEventListener("keydown", (event) => {
 $("#case").addEventListener("click", (e) => {
   const scopeControl = e.target.closest("[data-scope-select]");
   const angleControl = e.target.closest("[data-map-angle]");
-  if (scopeControl || angleControl) {
-    if (scopeControl) scopeId = scopeControl.dataset.scopeSelect;
-    if (angleControl) angle = angleControl.dataset.mapAngle;
+  if (scopeControl) {
+    scopeId = scopeControl.dataset.scopeSelect;
+    selectMapScope(
+      scopeControl.closest(".rl-map-body"),
+      activeHome(),
+      assessment(state, selected),
+      scopeId,
+    );
+    return;
+  }
+  if (angleControl) {
+    angle = angleControl.dataset.mapAngle;
     render();
-    const attr = scopeControl ? "data-scope-select" : "data-map-angle";
-    const value = scopeControl ? scopeId : angle;
-    const targets = [...$("#case").querySelectorAll("[" + attr + "]")];
-    targets
-      .find(
-        (el) =>
-          el.tagName === (scopeControl || angleControl).tagName &&
-          el.getAttribute(attr) === value,
-      )
-      ?.focus({ preventScroll: true });
+    $("#case")
+      .querySelector(`[data-map-angle="${angle}"]`)
+      .focus({ preventScroll: true });
     return;
   }
   const button = e.target.closest("button");
