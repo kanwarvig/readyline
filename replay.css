@@ -259,23 +259,47 @@
   width: 31%;
   height: 140px;
   margin: 0 0 8px 17px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #182c5a;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 7px;
 }
-.rl-play-scene img {
+.rl-play-scene::before,
+.rl-replay-print {
+  grid-area: 1 / 1;
+  min-height: 0;
+  position: relative;
+  background: var(--canvas);
+  border: 1px solid #d6d1c8;
+}
+.rl-play-scene::before {
+  content: "";
+  transform: translate(2px, 3px) rotate(1.8deg);
+  background: #d5d1c7;
+}
+.rl-replay-print {
+  padding: 3px;
+  transform-origin: 12% 80%;
+}
+.rl-replay-negative {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+}
+.rl-replay-negative img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 .rl-play-scene figcaption {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  background: #101c38de;
-  color: white;
+  grid-area: 2 / 1;
+  line-height: 1.1;
+  color: var(--canvas);
   font-size: 11px;
-  padding: 5px 8px;
 }
 @media (max-width: 560px) {
   .rl-play-scene {

@@ -5,7 +5,7 @@ export function attachPointerDepth(root) {
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
   const selector =
-    ".portfolio-hit,.rl-hero,.rl-preview,.journal-photo,.rl-map-fixture";
+    ".portfolio-hit,.rl-hero,.rl-preview,.journal-photo,.rl-map-fixture,.rl-replay-negative";
   const states = new Map();
   let active = null;
   let frame = 0;

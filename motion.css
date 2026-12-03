@@ -216,3 +216,28 @@
     animation: none;
   }
 }
+
+/* The moving rail is separate from the step buttons and their hit targets. */
+.rl-play-steps {
+  position: relative;
+}
+.rl-play-steps button[aria-current] {
+  border-color: #d0d4e3;
+}
+.rl-play-step-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--rp-blue);
+  pointer-events: none;
+  transition: transform var(--motion-view) var(--ease-out);
+}
+.rl-play-step-indicator.is-instant {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-play-step-indicator {
+    transition: none;
+  }
+}

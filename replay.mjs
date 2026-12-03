@@ -89,7 +89,7 @@ const sections = `
     <p class="rl-play-address">142 Maple Avenue · Raleigh, NC · Fictional case</p>
     <nav class="rl-play-steps" aria-label="Case replay steps"></nav>
     <section class="rl-play-story" aria-live="polite" aria-atomic="true">
-      <figure class="rl-play-scene"><img data-r="image" alt=""><figcaption data-r="caption"></figcaption></figure>
+      <figure class="rl-play-scene"><div class="rl-replay-print" data-r="print"><div class="rl-replay-negative"><img data-r="image" alt=""><i class="photo-glint" aria-hidden="true"></i></div></div><figcaption data-r="caption"></figcaption></figure>
       <span class="rl-play-day" data-r="day"></span><h3 data-r="heading"></h3><p data-r="description"></p>
     </section>
     <section class="rl-play-register" aria-labelledby="replay-ledger-heading">
@@ -220,14 +220,34 @@ export function setupReplay() {
     return button;
   });
 
+  const indicator = document.createElement("span");
+  indicator.className = "rl-play-step-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  nav.append(indicator);
+
+  function placeIndicator(animate = true) {
+    if (!dialog.open) return;
+    const target = markers[position];
+    indicator.classList.toggle("is-instant", !animate);
+    indicator.style.width = `${target.offsetWidth}px`;
+    indicator.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+    indicator.hidden = false;
+  }
+  indicator.hidden = true;
+  new ResizeObserver(() => placeIndicator(false)).observe(nav);
+
   const ledger = el("ledger");
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
     "change",
     (event) => {
-      if (event.matches)
+      if (event.matches) {
+        el("print")
+          .getAnimations()
+          .forEach((animation) => animation.cancel());
         ledger
           .getAnimations({ subtree: true })
           .forEach((animation) => animation.cancel());
+      }
     },
   );
 
@@ -241,19 +261,48 @@ export function setupReplay() {
       if (i === index) button.setAttribute("aria-current", "step");
       else button.removeAttribute("aria-current");
     });
+    placeIndicator();
     el("day").textContent =
       (frame.day === 0 ? "Thursday" : "Friday") +
       " · Step " +
       (index + 1) +
       " of " +
       steps.length;
-    const showHallway = index >= 2;
-    el("image").src = showHallway ? "./hallway.jpg" : "./kitchen.jpg";
-    el("caption").textContent = showHallway
-      ? view.evidence.find((item) => item.id === "hallway")?.verified
-        ? "Hallway · received"
-        : "Hallway · retracted"
-      : "Kitchen · received";
+    const photo = index >= 2 ? "hallway" : "kitchen";
+    const received = view.evidence.find((item) => item.id === photo)?.verified;
+    const print = el("print");
+    const receiptState = photo + (received ? "-received" : "-retracted");
+    if (print.dataset.receipt !== receiptState) {
+      print.dataset.receipt = receiptState;
+      print.getAnimations().forEach((animation) => animation.cancel());
+      el("image").src = "./" + photo + ".jpg";
+      el("caption").textContent =
+        (photo === "hallway" ? "Hallway" : "Kitchen") +
+        (received ? " · received" : " · retracted");
+      if (
+        dialog.open &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const spatial =
+          navigator.maxTouchPoints === 0 &&
+          matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const start = spatial
+          ? `perspective(1000px) translate3d(0, 6px, 12px) rotateY(${forward ? -4 : 4}deg)`
+          : "translateY(6px)";
+        print.animate(
+          [
+            { opacity: 0, transform: start },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            duration: 320,
+            easing: getComputedStyle(print)
+              .getPropertyValue("--ease-out")
+              .trim(),
+          },
+        );
+      }
+    }
     el("heading").textContent = step.heading;
     el("description").textContent = step.description;
     const decisionChanged = frame.before.title !== view.title;
@@ -295,6 +344,7 @@ export function setupReplay() {
     frames = makeFrames();
     show(0);
     dialog.showModal();
+    placeIndicator(false);
     el("next").focus({ preventScroll: true });
   });
   el("close").addEventListener("click", () => dialog.close());
