@@ -1,5 +1,7 @@
 import { assessment, initialState, reduce } from "./engine.mjs";
 
+import { dayLabel, eventTitles } from "./ui.mjs";
+
 const house = "maple";
 const event = (id, type, details = {}) => ({
   homeId: house,
@@ -90,13 +92,106 @@ const sections = `
       <figure class="rl-play-scene"><img data-r="image" alt=""><figcaption data-r="caption"></figcaption></figure>
       <span class="rl-play-day" data-r="day"></span><h3 data-r="heading"></h3><p data-r="description"></p>
     </section>
+    <section class="rl-play-register" aria-labelledby="replay-ledger-heading">
+      <div class="rl-play-log"><h4 id="replay-ledger-heading">Event ledger</h4><strong data-r="log"></strong></div>
+      <ol data-r="ledger" class="replay-entries" aria-labelledby="replay-ledger-heading"></ol>
+    </section>
     <div class="rl-play-facts">
       <section><h4>Decision</h4><div class="rl-play-comparison"><span data-r="before"></span><span data-r="arrow" aria-hidden="true">→</span><strong data-r="after"></strong></div><p data-r="decision"></p></section>
       <section><h4>Scope evidence</h4><ul data-r="evidence"></ul></section>
     </div>
-    <div class="rl-play-log"><span>Event log</span><strong data-r="log"></strong></div>
   </div>
   <footer class="rl-play-controls"><button type="button" data-r="back">← Back</button><button type="button" data-r="next"></button></footer>`;
+
+// Keep evidence identity stable so its amendment is drawn on the original entry.
+function updateLedger(list, trace, forward) {
+  const motion =
+    forward && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const easing = getComputedStyle(list).getPropertyValue("--ease-out").trim();
+  const timing = { duration: 320, easing };
+  const previous = new Map();
+  const listTop = list.getBoundingClientRect().top;
+  for (const row of list.children) {
+    previous.set(row.dataset.eventId, {
+      row,
+      top: row.getBoundingClientRect().top - listTop,
+      standing: row.dataset.standing,
+    });
+  }
+  const ids = new Set(trace.map((event) => event.id));
+  for (const [id, { row }] of previous) {
+    if (!ids.has(id)) row.remove();
+    else if (!forward)
+      row
+        .getAnimations({ subtree: true })
+        .forEach((animation) => animation.cancel());
+  }
+
+  // Prepending in chronological order leaves the latest receipt at the top.
+  for (const event of trace) {
+    const old = previous.get(event.id);
+    const row = old?.row || document.createElement("li");
+    if (!old) {
+      row.dataset.eventId = event.id;
+      row.innerHTML =
+        '<span class="replay-wash" aria-hidden="true"></span><span class="replay-day"></span><span class="replay-title"><span class="replay-ink" aria-hidden="true"></span></span><span class="replay-standing"></span>';
+      row.querySelector(".replay-day").textContent = dayLabel(event.day);
+      const title =
+        {
+          "kitchen-photo": "Kitchen photo received",
+          "hallway-photo": "Hallway photo received",
+        }[event.type] || eventTitles[event.type];
+      row
+        .querySelector(".replay-title")
+        .prepend(document.createTextNode(title));
+      list.prepend(row);
+    }
+    const standing = event.amendmentKind || "";
+    row.dataset.standing = standing;
+    row.querySelector(".replay-standing").textContent =
+      standing === "retracted"
+        ? "Retracted"
+        : standing === "superseded"
+          ? "Superseded"
+          : "";
+    if (motion && !old) {
+      row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing });
+      row
+        .querySelector(".replay-wash")
+        .animate(
+          [{ opacity: 0 }, { opacity: 0.11, offset: 0.3 }, { opacity: 0 }],
+          timing,
+        );
+    }
+    if (motion && standing && standing !== old?.standing) {
+      row
+        .querySelector(".replay-ink")
+        .animate(
+          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          timing,
+        );
+    }
+  }
+
+  if (!motion || trace.every((event) => previous.has(event.id))) return;
+  const newTop = list.getBoundingClientRect().top;
+  for (const { row, top } of previous.values()) {
+    if (!row.isConnected) continue;
+    row
+      .getAnimations()
+      .filter((a) => a.id === "ledger-shift")
+      .forEach((a) => a.cancel());
+    const delta = top - (row.getBoundingClientRect().top - newTop);
+    if (Math.abs(delta) > 0.25)
+      row.animate(
+        [
+          { transform: `translateY(${delta}px)` },
+          { transform: "translateY(0)" },
+        ],
+        { ...timing, id: "ledger-shift" },
+      );
+  }
+}
 
 export function setupReplay() {
   if (document.getElementById("rl-case-replay")) return;
@@ -125,7 +220,19 @@ export function setupReplay() {
     return button;
   });
 
+  const ledger = el("ledger");
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
+    "change",
+    (event) => {
+      if (event.matches)
+        ledger
+          .getAnimations({ subtree: true })
+          .forEach((animation) => animation.cancel());
+    },
+  );
+
   function show(index) {
+    const forward = dialog.open && index > position;
     position = index;
     const step = steps[index],
       frame = frames[index],
@@ -171,6 +278,7 @@ export function setupReplay() {
       row.append(label, status);
       list.append(row);
     }
+    updateLedger(ledger, view.trace, forward);
     el("log").textContent =
       view.trace.length +
       " entries · " +

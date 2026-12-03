@@ -298,3 +298,84 @@
 .rl-play {
   border: 1px solid var(--line);
 }
+
+.rl-play-register {
+  margin-top: 16px;
+  background: var(--canvas);
+}
+.rl-play-register .rl-play-log {
+  align-items: baseline;
+  padding-block: 8px;
+  border-color: var(--navy);
+}
+.rl-play-register h4 {
+  color: var(--navy);
+  margin: 0;
+}
+.replay-entries {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.rl-play .replay-entries li {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 6ch minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  margin: 0;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--canvas);
+  font: 500 13px/1.4 var(--sans);
+}
+.replay-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--blue);
+  opacity: 0;
+}
+.replay-day,
+.replay-standing {
+  color: var(--muted);
+  font-size: 11px;
+}
+.replay-standing:empty {
+  display: none;
+}
+.replay-title {
+  position: relative;
+  width: fit-content;
+}
+.replay-ink {
+  position: absolute;
+  inset: 52% 0 auto;
+  height: 1px;
+  background: var(--navy);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.replay-entries [data-standing="retracted"] .replay-ink,
+.replay-entries [data-standing="superseded"] .replay-ink {
+  transform: scaleX(1);
+}
+.rl-play .rl-play-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+@media (max-width: 560px) {
+  .rl-play .replay-entries li {
+    column-gap: 7px;
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
