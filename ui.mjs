@@ -41,6 +41,7 @@ const paths = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
   home: '<path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7"/>',
   reset: '<path d="M3 10a8.5 8.5 0 1 1 2 8M3 4v6h6"/>',
+  plan: '<path d="M3 4h18v16H3zM12 4v9m0 4v3M3 12h5m4-1h9"/>',
   file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h5"/>',
 };
 export function icon(name) {

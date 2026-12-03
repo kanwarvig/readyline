@@ -230,3 +230,28 @@ textarea {
     transition: none !important;
   }
 }
+/* One upper-left light source ties the raised ink and photographic mounts together. */
+body {
+  --ink-edge: -.4px -.45px 0 #ffffffab, .55px .7px 0 #11245529;
+  --display-edge: -.55px -.7px 0 #fff9, .5px .75px 0 #8490a8,
+    1px 1.5px 0 #737f99, 1.5px 2.25px 0 #18295438, 2px 3px 2px #18295426;
+  text-shadow: var(--ink-edge);
+}
+button, input, select, textarea { text-shadow: inherit; }
+body :is(h1, .wordmark, .rl-hero-bottom h2, .rl-decision h3, .journal-mast h2, .rl-play h2, #photo-name) {
+  text-shadow: var(--display-edge);
+}
+body :is(.rl-hero-content, .rl-hero-bottom h2, .rl-play-top, .rl-play-story, .action-primary,
+  .notice, .rl-map-fixture span, .rl-preview-open, .rl-decision-actions button, .rl-play-controls [data-r="next"]) {
+  text-shadow: -.45px -.5px 0 #ffffff45, .7px 1px 0 #081735a8, 1px 2px 1px #08173570;
+}
+body .rl-hero-bottom h2 { text-shadow: -.5px -.5px 0 #fffc, .6px 1px 0 #8793a2, 1.2px 2px 0 #53637c, 2px 3px 1px #06133395; }
+body :where(.rl-hero, .portfolio-photo, .rl-preview, .journal-photo, .rl-map-fixture, .rl-replay-print, .inspection-window, #photo-locator) {
+  box-shadow: -1px -1px 0 #fff, 1px 1px 0 #b4b3b1, 2px 2px 0 #8f9298,
+    3px 3px 0 #646c7959, 3px 5px 4px -2px #1b264447;
+}
+@media (forced-colors: active) {
+  body, body * { text-shadow: none !important; box-shadow: none !important; }
+}
+body .rl-hero :is(.rl-badge, .rl-explore-map) { text-shadow: var(--ink-edge); }
+body .wordmark { text-shadow: -.4px -.5px 0 white, .5px .8px 0 #949fb2, 1px 1.5px 0 #26395d55; }

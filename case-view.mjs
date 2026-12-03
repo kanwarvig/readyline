@@ -1,4 +1,4 @@
-import { escapeHTML as esc, dayLabel, eventTitles as titles } from "./ui.mjs";
+import { escapeHTML as esc, dayLabel, icon, eventTitles as titles } from "./ui.mjs";
 import { scopeMap, selectedEvidence } from "./scope-map.mjs";
 
 const properties = {
@@ -144,9 +144,9 @@ export function renderCase(home, assessment, view = "order", options = {}) {
   return `<article class="rl-case rl-view-${selectedView}">${header}
     <div class="rl-toolbar">
       <nav class="rl-tabs" aria-label="Case view">
-        <button type="button" data-view="order" aria-pressed="${selectedView === "order"}">Work order</button>
-        <button type="button" data-view="map" aria-pressed="${selectedView === "map"}">Scope map</button>
-        <button type="button" data-view="history" aria-pressed="${selectedView === "history"}">Event history</button>
+        <button type="button" data-view="order" aria-pressed="${selectedView === "order"}"><span class="tab-icon" aria-hidden="true">${icon("file")}</span>Work order</button>
+        <button type="button" data-view="map" aria-pressed="${selectedView === "map"}"><span class="tab-icon" aria-hidden="true">${icon("plan")}</span>Scope map</button>
+        <button type="button" data-view="history" aria-pressed="${selectedView === "history"}"><span class="tab-icon" aria-hidden="true">${icon("activity")}</span>Event history</button>
       </nav><button class="rl-add" type="button" id="add-update"><span aria-hidden="true">＋</span> Add update</button>
     </div>${content}</article>`;
 }

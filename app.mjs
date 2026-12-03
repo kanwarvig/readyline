@@ -120,6 +120,39 @@ function record(event) {
       : "Updated for this session. Browser storage is unavailable.",
   );
 }
+// Fade the glyphs independently of the page cross-fade. Keep labels, focus
+// outlines and hit surfaces painted throughout navigation.
+const iconMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const iconAnimations = new Set();
+function cancelIconFades() {
+  for (const animation of iconAnimations) animation.cancel();
+  iconAnimations.clear();
+}
+iconMotion.addEventListener("change", cancelIconFades);
+
+function fadeViewIcons() {
+  cancelIconFades();
+  if (iconMotion.matches) return;
+  const glyphs = document.querySelectorAll([
+    ".masthead .door", "[data-icon]", ".rl-tabs .tab-icon", ".demo-launch i",
+    ".clock button", ".rl-pin", ".rl-preview-open", ".rl-file-icon", ".rl-photo-icon",
+    ".rl-badge i", ".rl-ev-status i", ".rl-event-dot", ".rl-map-legend i",
+    ".rl-decision-register dt span", ".rl-decision-actions button span",
+    ".rl-explore-map span", ".rl-add span", ".rl-replay span",
+    ".journal-link span", ".journal-photo > span", ".rl-map-marker circle",
+  ].join(","));
+  const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+  let index = 0;
+  for (const glyph of glyphs) {
+    if (!glyph.getClientRects().length) continue;
+    const animation = glyph.animate(
+      [{ opacity: 0 }, { opacity: getComputedStyle(glyph).opacity }],
+      { id: "view-icon-fade", duration: 220, delay: 24 * Math.min(index++, 5), easing, fill: "backwards" },
+    );
+    iconAnimations.add(animation);
+    animation.onfinish = () => iconAnimations.delete(animation);
+  }
+}
 let lastView;
 function revealView(key, element) {
   if (
@@ -128,6 +161,7 @@ function revealView(key, element) {
     key !== lastView &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
+    fadeViewIcons();
     element.classList.add("view-arrives");
     const finish = (event) => {
       if (event.target !== element || event.animationName !== "view-arrives")
@@ -187,7 +221,10 @@ function render(switchingCase = false) {
       })
     : '<div class="case-empty"><h2>No work orders in this queue</h2><button class="inline-link" id="show-all">View all properties →</button></div>';
   const key = visible.length ? selected + "/" + view : "empty";
-  if (switchingCase) lastView = key;
+  if (switchingCase) {
+    lastView = key;
+    fadeViewIcons();
+  }
   else revealView(key, $("#case").firstElementChild);
   syncRails(rails, switchingCase);
 }
