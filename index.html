@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d35">
+  <meta name="description" content="An independent home operations simulator for reviewing vendor evidence and listing readiness.">
+  <title>Readyline · Listing readiness</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="./" aria-label="Readyline home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Readyline</a>
+      <span class="brand-divider"></span><span class="mast-unit">Home operations</span>
+      <span class="simulation-tag"><span class="sim-dot"></span>Simulation</span>
+    </div>
+  </header>
+  <main class="page">
+    <div class="heading-row">
+      <div><p class="eyebrow">Portfolio workspace</p><h1>Listing readiness</h1><p class="intro">Review the evidence and decide which homes can move forward.</p></div>
+      <div class="clock"><div><span class="eyebrow">Simulation clock</span><strong id="clock-day">Thursday</strong></div><button type="button" id="advance" class="btn btn-secondary">Next day <span aria-hidden="true">→</span></button></div>
+    </div>
+    <section id="stats" class="stats" aria-label="Portfolio summary"></section>
+    <div class="workspace">
+      <aside class="queue-panel" aria-labelledby="queue-title">
+        <div class="panel-heading"><h2 id="queue-title">Home queue</h2><span id="home-count" class="count"></span></div>
+        <div id="homes" class="homes"></div>
+        <div class="queue-footer"><span class="key-dot"></span>Fictional properties</div>
+      </aside>
+      <section id="case" class="case-panel" aria-label="Selected home"></section>
+    </div>
+    <footer class="footer"><span>Independent operations prototype</span><button type="button" id="reset" class="text-btn">Reset simulation</button></footer>
+  </main>
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  <dialog id="update-dialog" aria-labelledby="update-title">
+    <div class="dialog-top"><div><p class="eyebrow">Simulated vendor message</p><h2 id="update-title">Add an update</h2></div><button class="close" type="button" data-close="update-dialog" aria-label="Close update dialog">×</button></div>
+    <p class="dialog-address" id="update-address"></p>
+    <form id="update-form">
+      <label for="update-text">Vendor update</label>
+      <textarea id="update-text" placeholder="What changed at this property?" rows="4" required maxlength="2000"></textarea>
+      <p id="parse-error" class="error" role="alert"></p>
+      <button class="btn btn-primary" type="submit" id="send-update">Process update <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="preset-section"><h3>Try a scenario</h3><div id="presets" class="presets"></div></div>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-top"><h2 id="reset-title">Reset the simulation?</h2><button class="close" type="button" data-close="reset-dialog" aria-label="Close reset dialog">×</button></div>
+    <p>This clears saved updates and approvals in this browser and restores the three starting cases.</p>
+    <div class="dialog-actions"><button class="btn btn-secondary" type="button" data-close="reset-dialog">Cancel</button><button class="btn btn-primary" type="button" id="confirm-reset">Reset simulation</button></div>
+  </dialog>
+  <noscript>Enable JavaScript to run the simulation.</noscript>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Readyline
+
+[Try the live simulator](https://kanwarvig.github.io/readyline/)
+
+A contractor says a flooring job is finished. The work order includes a kitchen and a hallway, but the completion photo only covers the kitchen. What should the operator approve?
+
+Readyline is an independent portfolio project about repair closeout. Three fictional homes have different evidence and deadlines. An event log connects vendor notes, scope-specific evidence, corrections and human approval. The simulation records a work-order decision; a separate Listings team would decide whether to list the home.
+
+## Try the two-minute case
+
+1. Open Maple and compare the contractor's completion claim with the two items in the agreed scope.
+2. Supply the simulated hallway evidence. Review the evidence and approve the work order.
+3. Enter a correction that the last vendor update was for the wrong property. See which evidence and approval are now invalid.
+4. Advance the simulation a day and reload. The decision history survives in the same browser. Replay a delivery to check that the event is recorded only once.
+
+The demo stores scenario data in browser local storage. The clock is simulated and advances on demand. All properties and work orders are fictional. The two Maple images are synthetic illustrations of supplied evidence. Scope associations are fixture metadata; the program does not inspect pixels or certify repair quality.
+
+## How it works
+
+- **Interpretation:** The public demo uses a conservative, deterministic message parser. Unknown or ambiguous messages request clarification. Vendor text cannot grant approval or create an evidence attachment.
+- **Decision:** An event reducer evaluates the record for one property. Completion, scope-specific evidence, unresolved exceptions and a human decision all matter. Approval refers to the evidence available at the time.
+- **Recovery:** Corrections retract a specific update without erasing the history. Delivery IDs support replay without duplicate effects. The portfolio, clock and event log persist locally. There are no real bookings or vendor messages.
+
+## Run locally
+
+Requires Node.js 22 or later. No packages or API keys are needed.
+
+```sh
+node server.mjs
+node --test engine.test.mjs model-review.test.mjs
+```
+
+Open http://127.0.0.1:4173. To explore optional model-assisted interpretation, run a local Ollama service with a chat model already installed, set the environment variable `READYLINE_MODEL` to its installed model name, and restart the server. A first inference proposes an event with a supporting quotation. A second checks that interpretation. Both use the same selected model; the reducer retains control of evidence and approvals. The GitHub Pages version runs entirely in the browser. Local model quality varies by model; unit tests exercise the review contract using controlled responses.
+
+## Evaluation
+
+Ten authored scenarios cover routine approvals, missing evidence and exceptions. Additional checks exercise provenance, duplicate delivery, retractions, partial evidence and human approval. The fixture results measure expected behavior on these cases, not accuracy on real vendor traffic.
+
+## Workflow research
+
+The design draws on Opendoor's [Homes Project Manager responsibilities](https://www.opendoor.com/careers/open-positions/jobs/homes-project-manager-31767849-dbef-484a-8928-29cd33436f62), [vendor work-order guide](https://cdn.opendoor.com/OpendoorVendorWorkOrderCategories.pdf) and [description of resale preparation](https://help.opendoor.com/closing-moving/moving-out/after-you-sell). The simulated records, rules and UI are the author's design. This project has no affiliation with Opendoor.
