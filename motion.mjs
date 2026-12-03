@@ -1,5 +1,6 @@
 // Measure on the stationary hit area and move only decorative image layers.
 export function attachPointerDepth(root) {
+  if (navigator.maxTouchPoints > 0) return;
   const enabled = matchMedia(
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
@@ -71,11 +72,14 @@ export function attachPointerDepth(root) {
       const x = state.x.value,
         y = state.y.value,
         depth = state.depth.value;
-      if (state.photo) {
+      if (state.glint) {
+        // Limit the tilt across both axes, including at diagonal corners.
+        const degrees = 4 / Math.max(1, Math.hypot(x, y));
+        state.photo.style.transform = `perspective(1000px) rotateX(${-y * degrees}deg) rotateY(${x * degrees}deg) scale(${1 + depth * 0.06})`;
+        state.glint.style.transform = `translate3d(${x * 50}%, ${y * 50}%, 0)`;
+      } else if (state.photo) {
         state.photo.style.transform = `perspective(1100px) translate3d(${-x * 10}px,${-y * 7}px,0) rotateX(${-y * 3}deg) rotateY(${x * 3}deg) scale(${1 + depth * 0.13})`;
       }
-      if (state.glint)
-        state.glint.style.transform = `translate3d(${x * 28}%,${y * 18}%,0) rotate(-18deg)`;
       if (!state.targetDepth && !xMoving && !yMoving && !depthMoving)
         reset(state);
       else moving ||= xMoving || yMoving || depthMoving;

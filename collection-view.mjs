@@ -16,7 +16,7 @@ function openHome(home, label = "Open work order") {
 
 function thumbnail(homeId, scope, label, receiptId) {
   if (homeId !== "maple" || !["kitchen", "hallway"].includes(scope)) return "";
-  return `<button class="journal-thumbnail journal-photo" type="button" data-photo="${scope}" data-receipt="${e(receiptId)}" aria-label="Inspect ${e(label)} simulated photo"><img src="./${scope}.jpg" alt="" width="80" height="60" decoding="async"><span aria-hidden="true">↗</span></button>`;
+  return `<button class="journal-thumbnail journal-photo" type="button" data-photo="${scope}" data-receipt="${e(receiptId)}" aria-label="Inspect ${e(label)} simulated photo"><img src="./${scope}.jpg" alt="" width="80" height="60" decoding="async"><i class="photo-glint" aria-hidden="true"></i><span aria-hidden="true">↗</span></button>`;
 }
 
 function entryLink(number) {

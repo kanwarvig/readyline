@@ -87,20 +87,21 @@
   margin-top: 12px;
 }
 
-/* The rim and contact shadow give the photographed property a framed surface. */
+/* Translate a prepainted reflection across the print, below its annotations. */
 .photo-glint {
   pointer-events: none;
   position: absolute;
-  inset: -35%;
-  z-index: -1;
+  inset: 0;
   opacity: 0;
-  background: linear-gradient(
-    112deg,
-    transparent 32%,
-    rgb(182 218 255 / 18%) 46%,
-    rgb(255 255 255 / 9%) 52%,
-    transparent 62%
+  background: radial-gradient(
+    ellipse closest-side,
+    white 0%,
+    rgb(255 255 255 / 60%) 35%,
+    transparent 100%
   );
+}
+.rl-hero > .photo-glint {
+  z-index: -1;
 }
 .portfolio-hit:focus-visible .portfolio-property,
 .portfolio-hit:hover .portfolio-property {
@@ -110,13 +111,8 @@
   .photo-glint {
     transition: opacity var(--motion-fast) var(--ease-out);
   }
-  .rl-hero.has-depth .photo-glint {
-    opacity: 1;
-  }
-  .rl-preview,
-  .rl-map-fixture,
-  .journal-photo {
-    perspective: 900px;
+  .has-depth > .photo-glint {
+    opacity: 0.1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

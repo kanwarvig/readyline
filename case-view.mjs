@@ -42,7 +42,7 @@ function evidenceCard(item, home, trace) {
   if (hasPhoto) {
     media = `<button type="button" class="rl-preview" data-photo="${item.id}" data-receipt="${esc(item.sourceId)}" aria-label="Inspect ${title.toLowerCase()} simulated photo">
         <img src="./${item.id}.jpg" alt="Synthetic ${title.toLowerCase()} evidence">
-        <span class="rl-preview-open" aria-hidden="true">⤢</span></button>`;
+        <i class="photo-glint" aria-hidden="true"></i><span class="rl-preview-open" aria-hidden="true">⤢</span></button>`;
   } else if (item.verified) {
     media =
       '<div class="rl-placeholder rl-report" aria-hidden="true"><span class="rl-file-icon"></span><span>Evidence record</span></div>';

@@ -358,7 +358,7 @@ function scopeReadout(home, assessment, selected, compact) {
       : "No completion evidence has been recorded for this area.");
   return `<section class="rl-map-detail"><div class="rl-map-copy"><span class="rl-ev-status ${selected.verified ? "has-record" : "pending-record"}"><i></i>${selected.verified ? "Evidence received" : pending ? "Evidence requested" : "Missing evidence"}</span>
       <h4>${esc(selected.label)}</h4><p>${esc(copy)}</p>${source ? "<small>Recorded " + esc(dayLabel(source.day)) + "</small>" : ""}</div>
-      ${hasPhoto ? `<button class="rl-map-fixture" type="button" data-photo="${selected.id}" data-receipt="${esc(selected.sourceId)}" aria-label="Inspect ${esc(selected.label.toLowerCase())} simulated photo"><img src="./${selected.id}.jpg" alt=""><span>Inspect photo ↗</span></button>` : ""}</section>
+      ${hasPhoto ? `<button class="rl-map-fixture" type="button" data-photo="${selected.id}" data-receipt="${esc(selected.sourceId)}" aria-label="Inspect ${esc(selected.label.toLowerCase())} simulated photo"><img src="./${selected.id}.jpg" alt=""><i class="photo-glint" aria-hidden="true"></i><span>Inspect photo ↗</span></button>` : ""}</section>
     ${!compact && !selected.verified && assessment.canRequestEvidence ? '<button type="button" id="request-evidence" class="rl-request">Log evidence request</button>' : ""}
     ${!compact && assessment.canApprove ? '<button type="button" id="approve" class="rl-approve">Approve work order</button>' : ""}`;
 }
