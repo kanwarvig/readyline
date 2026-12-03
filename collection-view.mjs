@@ -14,9 +14,9 @@ function openHome(home, label = "Open work order") {
   return `<button type="button" class="journal-link" data-open-home="${e(home.id)}" aria-label="${e(label === home.address ? label : label + " for " + home.address)}">${e(label)} <span aria-hidden="true">↗</span></button>`;
 }
 
-function thumbnail(homeId, scope, label) {
+function thumbnail(homeId, scope, label, receiptId) {
   if (homeId !== "maple" || !["kitchen", "hallway"].includes(scope)) return "";
-  return `<button class="journal-thumbnail journal-photo" type="button" data-photo="${scope}" aria-label="Inspect ${e(label)} simulated photo"><img src="./${scope}.jpg" alt="" width="80" height="60" decoding="async"><span aria-hidden="true">↗</span></button>`;
+  return `<button class="journal-thumbnail journal-photo" type="button" data-photo="${scope}" data-receipt="${e(receiptId)}" aria-label="Inspect ${e(label)} simulated photo"><img src="./${scope}.jpg" alt="" width="80" height="60" decoding="async"><span aria-hidden="true">↗</span></button>`;
 }
 
 function entryLink(number) {
@@ -112,7 +112,7 @@ function evidenceLibrary(assessed, index) {
             copy:
               record?.event.text ||
               "A completion photo is still needed for this item.",
-            thumb: record ? thumbnail(home.id, item.id, item.label) : "",
+            thumb: record ? thumbnail(home.id, item.id, item.label, item.sourceId) : "",
             meta: item.verified
               ? "Received"
               : a.pendingEvidenceIds.includes(item.id)
@@ -131,7 +131,7 @@ function evidenceLibrary(assessed, index) {
                   index,
                   title: item.label,
                   copy: ev.text,
-                  thumb: thumbnail(home.id, item.id, item.label),
+                  thumb: thumbnail(home.id, item.id, item.label, ev.id),
                   meta:
                     ev.amendmentKind === "retracted"
                       ? "Retracted"
@@ -175,6 +175,7 @@ function activityLog(assessed, state, index) {
                   ev.homeId,
                   photoScope(ev),
                   photoScope(ev) || "evidence",
+                  ev.id,
                 )
               : "",
             meta: home ? openHome(home, home.address) : "Portfolio",

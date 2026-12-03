@@ -40,7 +40,7 @@ function evidenceCard(item, home, trace) {
   const title = esc(item.label);
   let media;
   if (hasPhoto) {
-    media = `<button type="button" class="rl-preview" data-photo="${item.id}" aria-label="Inspect ${title.toLowerCase()} simulated photo">
+    media = `<button type="button" class="rl-preview" data-photo="${item.id}" data-receipt="${esc(item.sourceId)}" aria-label="Inspect ${title.toLowerCase()} simulated photo">
         <img src="./${item.id}.jpg" alt="Synthetic ${title.toLowerCase()} evidence">
         <span class="rl-preview-open" aria-hidden="true">⤢</span></button>`;
   } else if (item.verified) {

@@ -18,6 +18,7 @@
     <script type="module" src="./app.mjs"></script>
     <link rel="stylesheet" href="./collection.css" />
     <link rel="stylesheet" href="./motion.css" />
+    <link rel="stylesheet" href="./photo-viewer.css" />
   </head>
   <body>
     <a class="skip" href="#workspace-main">Skip to workspace</a>
@@ -152,20 +153,31 @@
           ×
         </button>
       </div>
-      <div
-        class="inspection-window"
-        tabindex="0"
-        aria-label="Photo viewport. When enlarged, scroll to inspect the photo."
-      >
-        <img id="photo-image" alt="" />
+      <div class="photo-sheet">
+        <div class="photo-mount">
+          <button type="button" class="inspection-window" aria-label="Magnify photo" aria-describedby="photo-help">
+            <img id="photo-image" alt="" draggable="false">
+          </button>
+        </div>
+        <aside class="photo-margin" aria-label="Photo framing">
+          <div class="photo-key">
+            <div id="photo-locator" aria-hidden="true"><img alt="" draggable="false"><i></i></div>
+            <span>Full frame</span>
+          </div>
+          <dl class="frame-notes">
+            <div><dt>In frame</dt><dd id="photo-in"></dd></div>
+            <div><dt>Outside shot</dt><dd id="photo-out"></dd></div>
+          </dl>
+        </aside>
       </div>
       <div class="photo-tools">
-        <span>Magnification</span>
         <div role="group" aria-label="Photo magnification">
-          <button type="button" data-zoom="1" aria-pressed="true">Fit</button
-          ><button type="button" data-zoom="2" aria-pressed="false">2×</button>
+          <button type="button" data-zoom="1" aria-pressed="true">Fit</button>
+          <button type="button" data-zoom="2" aria-pressed="false">2×</button>
         </div>
+        <span id="photo-help"></span>
       </div>
+      <p class="photo-receipt">Receipt <span id="photo-receipt"></span></p>
     </dialog>
     <noscript>Enable JavaScript to run the simulation.</noscript>
   </body>

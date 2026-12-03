@@ -202,17 +202,6 @@ textarea {
   font-size: 12px;
   margin: 3px 0 7px;
 }
-#photo-dialog {
-  width: min(680px, 95vw);
-}
-#photo-image {
-  display: block;
-  width: 100%;
-  max-height: 66dvh;
-  object-fit: contain;
-  border-radius: 8px;
-  background: #eff2f8;
-}
 .notice:not(:empty) {
   position: fixed;
   bottom: 18px;

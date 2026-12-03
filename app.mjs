@@ -1,3 +1,4 @@
+import { initPhotoViewer } from "./photo-viewer.mjs";
 import { selectMapScope } from "./scope-map.mjs";
 import { setupReplay } from "./replay.mjs";
 import { attachPointerDepth } from "./motion.mjs";
@@ -184,28 +185,8 @@ $("#homes").addEventListener("change", (e) => {
   render();
   $("#queue-filter").focus({ preventScroll: true });
 });
-function setPhotoZoom(value) {
-  const viewport = $(".inspection-window");
-  viewport.classList.toggle("magnified", value === "2");
-  viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-  viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
-  for (const b of document.querySelectorAll("[data-zoom]"))
-    b.setAttribute("aria-pressed", b.dataset.zoom === value);
-}
-$("#photo-dialog").addEventListener("close", () => setPhotoZoom("1"));
+initPhotoViewer();
 document.addEventListener("click", (e) => {
-  const photo = e.target.closest("[data-photo]")?.dataset.photo;
-  if (photo && ["kitchen", "hallway"].includes(photo)) {
-    const name =
-      photo === "kitchen" ? "Kitchen flooring" : "Hallway transition";
-    $("#photo-name").textContent = name;
-    $("#photo-image").src = "./" + photo + ".jpg";
-    $("#photo-image").alt =
-      "Synthetic evidence example of " + name.toLowerCase();
-    $("#photo-dialog").showModal();
-  }
-  const zoomButton = e.target.closest("[data-zoom]");
-  if (zoomButton) setPhotoZoom(zoomButton.dataset.zoom);
   const home = e.target.closest("[data-open-home]")?.dataset.openHome;
   if (home && state.homes.some((h) => h.id === home)) {
     selected = home;
