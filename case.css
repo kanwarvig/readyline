@@ -2,12 +2,11 @@
 .rl-case {
   --case-blue: #0042e6;
   --case-navy: #020e60;
-  --case-ink: #23201d;
+  --case-ink: var(--ink);
   --case-muted: #5a6375;
   --case-line: #dce1ef;
   --case-light: #edf2ff;
   --case-paper: #fbf9f9;
-  --case-mono: var(--mono, ui-monospace, monospace);
   container-type: inline-size;
   min-width: 0;
   color: var(--case-ink);
@@ -15,7 +14,6 @@
   border: 1px solid var(--case-line);
   border-radius: 19px;
   overflow: clip;
-  box-shadow: 0 8px 32px #0816570a;
 }
 .rl-case :is(p, h2, h3, h4, figure, ol, ul) {
   margin: 0;
@@ -79,7 +77,7 @@
   border-radius: 6px;
 }
 .rl-property-code {
-  font: 600 10px/1.5 var(--case-mono);
+  font: 600 10px/1.5 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border: 1px solid #fff8;
@@ -184,7 +182,7 @@
 .rl-map-copy small,
 .rl-section-head > span,
 .rl-time {
-  font: 550 10px/1.45 var(--case-mono);
+  font: 550 10px/1.45 var(--sans);
 }
 .rl-deadline span {
   display: block;
@@ -307,7 +305,7 @@
   align-items: center;
   gap: 6px;
   color: #815a21;
-  font: 650 10px/1.45 var(--case-mono);
+  font: 650 10px/1.45 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -402,7 +400,7 @@
   height: 23px;
   background: #e3f3ec;
   color: #245c42;
-  font: 600 13px var(--case-mono);
+  font: 600 13px var(--sans);
   border-radius: 50%;
 }
 .rl-hold .rl-stage-icon {
@@ -463,7 +461,7 @@
   border: 1px solid #fff7;
   border-radius: 3px;
   background: #152b54c9;
-  font: 600 14px/1 var(--case-mono);
+  font: 600 14px/1 var(--sans);
 }
 .rl-placeholder {
   flex-direction: column;
@@ -477,7 +475,7 @@
   );
   color: #65738a;
   text-align: center;
-  font: 500 9px/1.4 var(--case-mono);
+  font: 500 9px/1.4 var(--sans);
 }
 .rl-placeholder span:last-child {
   max-width: 85%;
@@ -537,7 +535,7 @@
   align-items: center;
   gap: 5px;
   color: #204f84;
-  font: 600 10px/1.45 var(--case-mono);
+  font: 600 10px/1.45 var(--sans);
   margin-bottom: 2px;
 }
 .rl-ev-status.pending-record {
@@ -698,7 +696,7 @@
   align-items: center;
   gap: 10px;
   color: #344363;
-  font: 500 10px/1.25 var(--case-mono);
+  font: 500 10px/1.25 var(--sans);
 }
 .rl-map-legend span,
 .rl-map-scopes {
@@ -1145,7 +1143,6 @@
 .rl-case {
   border: 0;
   border-radius: 0;
-  box-shadow: none;
   background: transparent;
   overflow: visible;
 }
@@ -1185,7 +1182,7 @@
   padding: clamp(20px, 2.8cqw, 42px) 0;
 }
 .rl-section-head h3 {
-  font: 400 clamp(27px, 3.1cqw, 44px) / 1.12 var(--display);
+  font: 400 clamp(27px, 2.5cqw, 32px) / 1.12 var(--sans);
   letter-spacing: -0.025em;
 }
 .rl-scope-pane .rl-milestone,
@@ -1194,7 +1191,6 @@
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
 }
 .rl-scope-pane .rl-milestone {
   padding: 12px 0;
@@ -1227,4 +1223,29 @@
   .rl-toolbar {
     margin-top: 16px;
   }
+}
+/* Serif identifies the inspected room or active decision. Register entries use the UI face. */
+.rl-map-copy h4 {
+  font: 400 clamp(24px, 2.5cqw, 36px) / 1.12 var(--display);
+}
+.rl-case-feature .rl-decision .rl-overline,
+.rl-ev-status.has-record,
+.rl-ev-status.pending-record {
+  background: transparent;
+  color: var(--navy);
+  padding-inline: 0;
+}
+.rl-badge:is(.rl-review, .rl-blocked, .rl-ready, .rl-approved) {
+  background: var(--canvas);
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.rl-milestone .rl-stage-icon {
+  background: transparent;
+  color: var(--blue);
+}
+.rl-case-feature .rl-owner {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
 }

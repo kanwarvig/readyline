@@ -4,7 +4,7 @@
   --journal-ink: var(--ink, #23201d);
   --journal-muted: var(--muted, #5e564e);
   --journal-line: var(--line, #ddd8d6);
-  --journal-display: var(--display, Georgia, serif);
+
   color: var(--journal-ink);
   font-family: var(--sans, system-ui, sans-serif);
 }
@@ -21,7 +21,7 @@
 .journal-mast h2,
 .journal-group-label h3 {
   color: var(--journal-navy);
-  font-family: var(--journal-display);
+  font-family: var(--sans);
   font-weight: 500;
   line-height: 1.14;
   letter-spacing: -0.035em;
@@ -281,4 +281,13 @@
   .journal-photo:hover img {
     transform: none;
   }
+}
+.field-journal:not(.field-journal-log) .journal-group-label h3 {
+  font-family: var(--display);
+  font-weight: 400;
+}
+.journal-row-meta .journal-state {
+  background: transparent;
+  color: var(--navy);
+  padding-inline: 0;
 }

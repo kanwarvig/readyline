@@ -15,14 +15,13 @@
   --blue: #0042e6;
   --navy: #020e60;
   --display: "Instrument Serif", Georgia, serif;
-  --ink: #23201d;
+  --ink: #101a44;
   --muted: #5e564e;
   --line: #ddd8d6;
   --forest: #0042e6;
   --lime: #dbe7ff;
   --canvas: #fbf9f9;
   --surface: #fff;
-  --mono: ui-monospace, Consolas, monospace;
   --sans: "DM Sans", "Segoe UI", Arial, sans-serif;
   color: var(--ink);
   font: 15px/1.5 var(--sans);
@@ -95,7 +94,7 @@ textarea {
   top: 10px;
 }
 .dialog-kicker {
-  font: 11px var(--mono);
+  font: 11px var(--sans);
   color: var(--muted);
 }
 .inline-link {
@@ -116,7 +115,6 @@ dialog {
   padding: 24px;
   width: min(490px, calc(100% - 24px));
   max-height: 88dvh;
-  box-shadow: 0 22px 85px #15282040;
 }
 dialog::backdrop {
   background: #13192ddd;
@@ -226,7 +224,6 @@ textarea {
   border-radius: 8px;
   color: white;
   background: var(--forest);
-  box-shadow: 0 5px 20px #24453533;
   font-size: 13px;
 }
 .case-empty {

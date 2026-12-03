@@ -47,3 +47,7 @@ Ten authored scenarios cover routine approvals, missing evidence and exceptions.
 ## Workflow research
 
 The design draws on Opendoor's [Homes Project Manager responsibilities](https://www.opendoor.com/careers/open-positions/jobs/homes-project-manager-31767849-dbef-484a-8928-29cd33436f62), [vendor work-order guide](https://cdn.opendoor.com/OpendoorVendorWorkOrderCategories.pdf) and [description of resale preparation](https://help.opendoor.com/closing-moving/moving-out/after-you-sell). The simulated records, rules and UI are the author's design. This project has no affiliation with Opendoor.
+
+## Visual conventions
+
+Use Instrument Serif for property addresses, room titles and primary operational decisions. Use DM Sans for navigation, controls, identifiers, metadata and ledger entries. Keep warm off-white paper, deep navy ink and cobalt actions. Separate records with one-pixel rules. Convey depth through the photographed property and the lifted room geometry. Report conflicts with these conventions when extending the interface.

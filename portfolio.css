@@ -8,7 +8,7 @@
   text-align: left;
 }
 .portfolio-queue {
-  --queue-ink: #23201d;
+  --queue-ink: var(--ink);
   --queue-navy: #020e60;
   --queue-cobalt: #0042e6;
   --queue-border: #dadde8;
@@ -83,13 +83,11 @@
   text-align: left;
   transition:
     border-color 0.16s ease,
-    box-shadow 0.16s ease,
     background-color 0.16s ease;
 }
 
 .portfolio-hit[aria-pressed="true"] .portfolio-property {
   border-color: var(--queue-cobalt);
-  box-shadow: inset 0 0 0 1px var(--queue-cobalt);
   background: #f5f8ff;
 }
 
@@ -373,13 +371,11 @@
     border-color: transparent;
     border-radius: 0;
     background: transparent;
-    box-shadow: none;
   }
   .portfolio-hit[aria-pressed="true"] .portfolio-property {
     border-color: transparent;
     border-inline-start: 3px solid var(--queue-cobalt);
     background: #edf2ff;
-    box-shadow: none;
   }
   .portfolio-photo {
     border-radius: 2px;
@@ -399,7 +395,7 @@
     padding-bottom: 12px;
   }
   .portfolio-queue-controls h2 {
-    font: 400 28px/1.1 var(--display);
+    font: 400 28px/1.1 var(--sans);
   }
   .portfolio-filter select {
     font-size: 11px;
@@ -432,4 +428,12 @@
     font-size: 14px;
     line-height: 1.25;
   }
+}
+.portfolio-property-status[data-stage] {
+  background: transparent;
+  color: var(--navy);
+  padding-inline: 0;
+}
+.portfolio-property-status[data-stage]::before {
+  background: var(--blue);
 }

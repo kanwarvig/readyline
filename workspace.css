@@ -103,7 +103,6 @@
   height: 7px;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 4px #edf2ff;
 }
 .reset-link {
   display: inline-grid;
@@ -135,7 +134,7 @@
   margin-bottom: 22px;
 }
 .page-heading h1 {
-  font: 400 clamp(48px, 5.3vw, 84px) / 0.96 var(--display);
+  font: 400 clamp(48px, 5.3vw, 84px) / 0.96 var(--sans);
   letter-spacing: -0.035em;
   color: var(--ink);
 }
@@ -180,12 +179,10 @@
   border-radius: 99px;
   font-size: 14px;
   font-weight: 640;
-  box-shadow: 0 3px 9px #0042e622;
   white-space: nowrap;
 }
 .demo-launch:hover {
   background: #002ede;
-  box-shadow: 0 5px 16px #0042e634;
 }
 .demo-launch i {
   width: 0;
