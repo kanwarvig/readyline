@@ -1052,3 +1052,91 @@
   min-height: 42px;
   padding: 8px 15px;
 }
+
+/* Lift the visible floor and furniture while the hit surface stays in place. */
+@media (hover: hover) and (pointer: fine) {
+  .rl-map-body:has(
+      [data-room="0"]:is(
+          .rl-room-hit[data-scope-select],
+          .rl-map-marker,
+          button
+        ):hover
+    )
+    [data-room="0"],
+  .rl-map-body:has(
+      [data-room="1"]:is(
+          .rl-room-hit[data-scope-select],
+          .rl-map-marker,
+          button
+        ):hover
+    )
+    [data-room="1"],
+  .rl-map-body:has(
+      [data-room="2"]:is(
+          .rl-room-hit[data-scope-select],
+          .rl-map-marker,
+          button
+        ):hover
+    )
+    [data-room="2"],
+  .rl-map-body:has(
+      [data-room="3"]:is(
+          .rl-room-hit[data-scope-select],
+          .rl-map-marker,
+          button
+        ):hover
+    )
+    [data-room="3"] {
+    --room-lift: -6px;
+    --room-light: 0.8;
+  }
+}
+.rl-map-body:has(
+    [data-room="0"]:is(.rl-room-hit, .rl-map-marker, button):focus-visible
+  )
+  [data-room="0"],
+.rl-map-body:has(
+    [data-room="1"]:is(.rl-room-hit, .rl-map-marker, button):focus-visible
+  )
+  [data-room="1"],
+.rl-map-body:has(
+    [data-room="2"]:is(.rl-room-hit, .rl-map-marker, button):focus-visible
+  )
+  [data-room="2"],
+.rl-map-body:has(
+    [data-room="3"]:is(.rl-room-hit, .rl-map-marker, button):focus-visible
+  )
+  [data-room="3"] {
+  --room-lift: -6px;
+  --room-light: 0.8;
+}
+.rl-room-slab,
+.rl-room-piece {
+  transform: translateY(var(--room-lift, 0px));
+  pointer-events: none;
+  transition: transform var(--motion-enter) var(--ease-out);
+}
+.rl-room-light,
+.rl-raised-edge {
+  opacity: var(--room-light, 0);
+  transition: opacity 160ms ease-out;
+}
+.rl-room-hit {
+  pointer-events: fill;
+}
+.rl-room-hit[data-scope-select] {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-room-slab,
+  .rl-room-piece {
+    transform: none;
+    transition: none;
+  }
+  .rl-room-light {
+    transition: none;
+  }
+  .rl-raised-edge {
+    display: none;
+  }
+}

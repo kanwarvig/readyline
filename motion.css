@@ -52,8 +52,8 @@
   }
   .library-card:focus-within,
   .library-card:hover {
-    box-shadow: 0 5px 15px #24382814;
-    border-color: #a1b29d;
+    box-shadow: 0 5px 15px #132c681a;
+    border-color: var(--blue);
   }
   .rl-preview:hover .rl-preview-open,
   .library-photo:hover span {
@@ -139,4 +139,119 @@
 .rl-map-body > .rl-request,
 .rl-map-body > .rl-approve {
   margin-top: 12px;
+}
+
+/* The rim and contact shadow give the photographed property a framed surface. */
+.photo-glint {
+  pointer-events: none;
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgb(182 218 255 / 18%) 46%,
+    rgb(255 255 255 / 9%) 52%,
+    transparent 62%
+  );
+}
+.rl-hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow:
+    inset 0 1px 1px #ffffff80,
+    inset 0 -2px 4px #09164550;
+}
+.portfolio-hit:focus-visible .portfolio-property,
+.portfolio-hit:hover .portfolio-property {
+  border-color: var(--blue);
+  box-shadow:
+    0 2px 0 #a8bcec,
+    0 10px 18px -7px #12215055;
+}
+:is(
+  .demo-launch,
+  .rl-add,
+  .rl-approve,
+  .rl-explore-map,
+  [data-r="next"]
+):enabled {
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 2px 0 #062d89,
+    0 4px 8px #12295622;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+      .demo-launch,
+      .rl-add,
+      .rl-approve,
+      .rl-explore-map,
+      [data-r="next"]
+    ):enabled:hover {
+    box-shadow:
+      inset 0 1px 0 #ffffff55,
+      0 3px 0 #062d89,
+      0 8px 14px -4px #173c9460;
+  }
+  .main-nav a:not([aria-current]):hover {
+    box-shadow: inset 0 -2px #93aeff;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portfolio-property,
+  .portfolio-photo img,
+  .rl-map-fixture img,
+  .photo-glint,
+  .rl-hero .rl-deadline {
+    transition:
+      transform var(--motion-enter) var(--ease-out),
+      opacity var(--motion-fast) ease;
+  }
+  .rl-hero.has-depth .photo-glint {
+    opacity: 1;
+  }
+  .rl-hero.has-depth .rl-deadline {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px #07112b55;
+  }
+  .rl-preview,
+  .rl-map-fixture,
+  .library-photo {
+    perspective: 900px;
+  }
+  :is(
+    .demo-launch,
+    .rl-add,
+    .rl-approve,
+    .rl-explore-map,
+    [data-r="next"]
+  ):enabled {
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) ease;
+  }
+  :is(
+      .demo-launch,
+      .rl-add,
+      .rl-approve,
+      .rl-explore-map,
+      [data-r="next"]
+    ):enabled:hover {
+    transform: translateY(-2px);
+  }
+  :is(
+      .demo-launch,
+      .rl-add,
+      .rl-approve,
+      .rl-explore-map,
+      [data-r="next"]
+    ):enabled:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 3px #00185544;
+  }
 }

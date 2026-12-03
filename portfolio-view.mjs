@@ -35,8 +35,8 @@ export function renderQueue(assessed, selected, filter = "all") {
       const isSelected = home.id === selected;
       const status = labels[a.status] ?? "Status unavailable";
       return `<li>
-      <button type="button" class="portfolio-property" data-home="${escape(home.id)}" aria-pressed="${isSelected}">
-        <span class="portfolio-photo">
+      <button type="button" class="portfolio-hit" data-home="${escape(home.id)}" aria-pressed="${isSelected}">
+        <span class="portfolio-property"><span class="portfolio-photo">
           <img src="./assets/${encodeURIComponent(home.id)}.webp" alt="" width="400" height="240" decoding="async">
           ${isSelected ? '<span class="portfolio-selection-mark" aria-hidden="true"><span>✓</span> Selected</span>' : ""}
         </span>
@@ -47,7 +47,7 @@ export function renderQueue(assessed, selected, filter = "all") {
           </span>
           <span class="portfolio-property-status" data-stage="${escape(a.status)}">${escape(status)}</span>
         </span>
-      </button>
+      </span></button>
     </li>`;
     })
     .join("");

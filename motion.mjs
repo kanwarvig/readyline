@@ -1,61 +1,78 @@
-// Pointer depth applies to artwork only. Labels, controls, and hit areas stay fixed.
+// Coordinates are measured on a fixed hit area. Only the visual layers move.
 export function attachPointerDepth(root) {
   const enabled = matchMedia(
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
   let surface,
-    layer,
+    face,
+    glint,
+    photo,
     frame = 0,
     x = 0,
     y = 0;
+
   function clear() {
     cancelAnimationFrame(frame);
     frame = 0;
-    if (layer) layer.style.removeProperty("transform");
-    if (surface) surface.classList.remove("has-depth");
-    surface = layer = undefined;
+    for (const layer of [face, glint, photo])
+      layer?.style.removeProperty("transform");
+    surface?.classList.remove("has-depth");
+    surface = face = glint = photo = undefined;
   }
+
   function paint() {
     frame = 0;
-    if (!surface?.isConnected) {
-      clear();
-      return;
+    if (!surface?.isConnected) return clear();
+    const rect = surface.getBoundingClientRect();
+    if (!rect.width || !rect.height) return clear();
+    const nx = Math.max(
+      -1,
+      Math.min(1, (2 * (x - rect.left)) / rect.width - 1),
+    );
+    const ny = Math.max(
+      -1,
+      Math.min(1, (2 * (y - rect.top)) / rect.height - 1),
+    );
+    if (face) {
+      face.style.transform = `perspective(760px) translateY(-4px) rotateX(${-ny * 7}deg) rotateY(${nx * 4}deg)`;
     }
-    const r = surface.getBoundingClientRect();
-    const nx = Math.max(-1, Math.min(1, ((x - r.left) / r.width) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, ((y - r.top) / r.height) * 2 - 1));
-    layer.style.transform =
-      "perspective(900px) rotateX(" +
-      -ny * 2 +
-      "deg) rotateY(" +
-      nx * 2.6 +
-      "deg) scale(1.065)";
+    if (photo) {
+      photo.style.transform = `perspective(1100px) translate3d(${-nx * 10}px,${-ny * 7}px,0) rotateX(${-ny * 3}deg) rotateY(${nx * 3}deg) scale(1.13)`;
+    }
+    if (glint)
+      glint.style.transform = `translate3d(${nx * 28}%,${ny * 18}%,0) rotate(-18deg)`;
   }
+
   root.addEventListener(
     "pointermove",
-    (e) => {
-      if (!enabled.matches || e.pointerType !== "mouse") return;
-      const next = e.target.closest(".rl-hero, .rl-preview, .library-photo");
+    (event) => {
+      if (!enabled.matches || event.pointerType !== "mouse") return;
+      const next = event.target.closest(
+        ".portfolio-hit,.rl-hero,.rl-preview,.library-photo,.rl-map-fixture",
+      );
       if (!next) {
         if (surface) clear();
         return;
       }
       if (next !== surface) {
         clear();
-        layer = next.querySelector("img");
-        if (!layer) return;
         surface = next;
-        surface.classList.add("has-depth");
+        face = next.querySelector(".portfolio-property");
+        photo = next.querySelector("img");
+        glint = next.querySelector(".photo-glint");
+        next.classList.add("has-depth");
       }
-      x = e.clientX;
-      y = e.clientY;
+      x = event.clientX;
+      y = event.clientY;
       if (!frame) frame = requestAnimationFrame(paint);
     },
     { passive: true },
   );
-  root.addEventListener("pointerout", (e) => {
-    if (surface && !surface.contains(e.relatedTarget)) clear();
+  root.addEventListener("pointerout", (event) => {
+    if (surface && !surface.contains(event.relatedTarget)) clear();
   });
-  enabled.addEventListener("change", clear);
+  root.addEventListener("pointercancel", clear);
   window.addEventListener("blur", clear);
+  window.addEventListener("scroll", clear, { passive: true, capture: true });
+  enabled.addEventListener("change", clear);
 }

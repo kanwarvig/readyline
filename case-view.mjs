@@ -20,7 +20,7 @@ function masthead(home, assessment) {
     : "review";
   return `<header class="rl-hero" aria-label="Selected property">
     <img class="rl-hero-photo" src="./assets/${property.photo}.webp" alt="" fetchpriority="high">
-    <div class="rl-hero-content">
+    <span class="photo-glint" aria-hidden="true"></span><div class="rl-hero-content">
       <div class="rl-hero-top"><span class="rl-property-code">Property ${property.code}</span><span class="rl-badge rl-${status}"><i aria-hidden="true"></i>${labels[status]}</span></div>
       <div class="rl-hero-bottom"><div><p class="rl-city"><span class="rl-pin" aria-hidden="true"></span>${esc(home.city)}</p><h2>${esc(home.address)}</h2><button class="rl-explore-map" type="button" data-view="map">Explore scope map <span aria-hidden="true">↗</span></button></div>
       <div class="rl-deadline"><span>Listing target</span><strong>${esc(home.target)}</strong></div></div>

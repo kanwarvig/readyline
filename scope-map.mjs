@@ -117,16 +117,21 @@ function drawPlan(home, assessment, selected, rear) {
       );
     return sides + rect(x, y, w, d, z + h, colors[2]);
   }
-  function piece(x, y, w, d, z, h, palette) {
+  function piece(x, y, w, d, z, h, palette, roomIndex) {
+    const shape = block(x, y, w, d, z, h, palette);
     solids.push({
       depth: depth(x + w / 2, y + d / 2) + z * 0.012,
-      svg: block(x, y, w, d, z, h, palette),
+      svg:
+        roomIndex === undefined
+          ? shape
+          : `<g class="rl-room-piece" data-room="${roomIndex}">${shape}</g>`,
     });
   }
-  function furniture(room) {
+  function furniture(room, index) {
     const X = room.x,
       Y = room.y;
-    const box = (x, y, w, d, z, h, c) => piece(X + x, Y + y, w, d, z, h, c);
+    const box = (x, y, w, d, z, h, c) =>
+      piece(X + x, Y + y, w, d, z, h, c, index);
     if (room.use === "kitchen") {
       box(0.22, 0.2, 5.82, 0.76, 0, 0.78, green);
       box(0.16, 0.14, 5.96, 0.9, 0.78, 0.09, white);
@@ -169,7 +174,7 @@ function drawPlan(home, assessment, selected, rear) {
     "#9ca896",
     "#d7d8c8",
   ]);
-  for (const room of rooms) {
+  for (const [index, room] of rooms.entries()) {
     const { x, y, w, d } = room;
     const evidence = assessment.evidence.find((item) => item.id === room.scope);
     const fill = evidence
@@ -179,6 +184,11 @@ function drawPlan(home, assessment, selected, rear) {
       : room.use === "bath"
         ? "#d9dfd3"
         : "#e1d4ba";
+    // The fixed underlay and shaded vertical edge make the hover lift read as a solid platform.
+    surfaces +=
+      rect(x, y, w, d, 0.015, "#8997a7") +
+      `<g class="rl-room-slab" data-room="${index}">
+      <g class="rl-raised-edge">${block(x, y, w, d, -0.24, 0.265, ["#476483", "#7797b1", fill])}</g>`;
     surfaces += rect(x, y, w, d, 0.025, fill, grout);
     const tile = room.use === "bath" || room.use === "vestibule";
     const spacing = tile ? 0.59 : 0.34;
@@ -213,7 +223,8 @@ function drawPlan(home, assessment, selected, rear) {
         "#225fac",
         1.75,
       );
-    furniture(room);
+    surfaces += `<g class="rl-room-light">${rect(x + 0.035, y + 0.035, w - 0.07, d - 0.07, 0.06, "url(#rl-room-sunbeam)", "#285bbb")}</g></g>`;
+    furniture(room, index);
   }
   // Draw the two far exterior walls at full height; cut down the nearest walls so the interior remains inspectable.
   const wall = ["#afbaac", "#c2ccbc", "#e0e5d6"];
@@ -266,6 +277,19 @@ function drawPlan(home, assessment, selected, rear) {
   surfaces +=
     block(rear ? 0 : 11.91, 0, 0.09, 8, 0, 0.2, wall) +
     block(0, rear ? 0 : 7.91, 12, 0.09, 0, 0.2, wall);
+  // Stable, invisible floor hit areas are painted above the moving geometry and beneath labels.
+  const hitAreas = rooms
+    .map((room, index) => {
+      const { x, y, w, d, scope } = room;
+      const vertices = points([
+        [x, y, 0],
+        [x + w, y, 0],
+        [x + w, y + d, 0],
+        [x, y + d, 0],
+      ]);
+      return `<polygon class="rl-room-hit" data-room="${index}" ${scope ? 'data-scope-select="' + scope + '"' : ""} aria-hidden="true" points="${vertices}" fill="transparent"/>`;
+    })
+    .join("");
   const markers = rooms
     .filter((r) => r.scope)
     .map((room) => {
@@ -279,15 +303,16 @@ function drawPlan(home, assessment, selected, rear) {
         0.37,
       );
       const width = room.label.length * 5.8 + 26;
-      return `<g data-scope-select="${room.scope}" class="rl-map-marker ${focus ? "is-selected" : ""}" role="button" tabindex="0" aria-pressed="${focus}" aria-label="${esc(room.label)} · ${checked ? "evidence received" : "missing evidence"}" transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})">
+      return `<g data-scope-select="${room.scope}" data-room="${rooms.indexOf(room)}" class="rl-map-marker ${focus ? "is-selected" : ""}" role="button" tabindex="0" aria-pressed="${focus}" aria-label="${esc(room.label)} · ${checked ? "evidence received" : "missing evidence"}" transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})">
       <rect x="${-width / 2 - 3}" y="-27" width="${width + 6}" height="38" rx="7" fill="transparent"/><path d="M0 -5v9" stroke="#273d30" stroke-width="1.5"/><circle cy="4" r="2.3" fill="#263e2e"/>
       <rect class="rl-marker-box" x="${-width / 2}" y="-25" width="${width}" height="22" rx="5"/><circle cx="${-width / 2 + 9}" cy="-14" r="3" fill="${checked ? "#a9d7fc" : "#f0b760"}"/>
       <text x="${-width / 2 + 17}" y="-10.5">${esc(room.label)}</text></g>`;
     })
     .join("");
   return `<svg class="rl-floorplan" viewBox="0 0 520 300" role="group" aria-label="Interactive isometric work-order schematic for ${esc(home.address)}">
-    <defs><filter id="rl-model-shadow" x="-20%" y="-30%" width="150%" height="180%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-    <g aria-hidden="true"><g filter="url(#rl-model-shadow)" opacity=".21">${rect(-0.1, 0.05, 12.4, 8.3, -0.7, "#344332")}</g>${surfaces}</g>${markers}</svg>`;
+    <defs><filter id="rl-model-shadow" x="-20%" y="-30%" width="150%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+      <linearGradient id="rl-room-sunbeam" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".52" stop-color="#eaf6ff" stop-opacity=".4"/><stop offset="1" stop-color="#4fa8fc" stop-opacity=".48"/></linearGradient></defs>
+    <g aria-hidden="true"><g filter="url(#rl-model-shadow)" opacity=".21">${rect(-0.1, 0.05, 12.4, 8.3, -0.7, "#344332")}</g>${surfaces}</g>${hitAreas}${markers}</svg>`;
 }
 
 export function scopeMap(home, assessment, options = {}, compact = false) {
@@ -316,7 +341,7 @@ export function scopeMap(home, assessment, options = {}, compact = false) {
       ${drawPlan(home, assessment, selected.id, rear)}
       <div class="rl-map-legend"><span><i></i>Evidence received</span><span><i></i>Missing evidence</span></div>
     </div>
-    <div class="rl-map-scopes" role="group" aria-label="Select work-order area">${list.map((item) => `<button type="button" data-scope-select="${esc(item.id)}" aria-pressed="${selected.id === item.id}">${esc(item.label)}</button>`).join("")}</div>
+    <div class="rl-map-scopes" role="group" aria-label="Select work-order area">${list.map((item) => `<button type="button" data-room="${layouts[home.id].findIndex((room) => room.scope === item.id)}" data-scope-select="${esc(item.id)}" aria-pressed="${selected.id === item.id}">${esc(item.label)}</button>`).join("")}</div>
     <section class="rl-map-detail"><div class="rl-map-copy"><span class="rl-ev-status ${selected.verified ? "has-record" : "pending-record"}"><i></i>${selected.verified ? "Evidence received" : pending ? "Evidence requested" : "Missing evidence"}</span>
       <h4>${esc(selected.label)}</h4><p>${esc(copy)}</p>${source ? "<small>Recorded " + esc(dayLabel(source.day)) + "</small>" : ""}</div>
       ${hasPhoto ? `<button class="rl-map-fixture" type="button" data-photo="${selected.id}" aria-label="Inspect ${esc(selected.label.toLowerCase())} simulated photo"><img src="./${selected.id}.jpg" alt=""><span>Inspect photo ↗</span></button>` : ""}</section>
