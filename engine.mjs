@@ -29,6 +29,7 @@ const DEFAULT_TEXT = {
   "wrong-property": "Vendor correction: the previous update belonged to another property.",
   unclear: "An incoming update needs clarification before a decision.",
   approve: "Operator approved the work order after reviewing the current evidence.",
+  "request-evidence": "Operator recorded a simulated request for missing photo evidence.",
   "next-day": "Simulation advanced one day.",
 };
 
@@ -54,9 +55,16 @@ function factsFor(home, events) {
   const retracted = new Set(events.filter(e => e.type === "wrong-property").map(e => e.targetId));
   let completion = null, delay = null, clarification = null, approval = null;
   const photos = new Map();
+  const pending = new Set();
   for (const event of events) {
+    // Receipt closed the request at the time. Later withdrawal of that photo
+    // creates a new gap; it must not resurrect the already fulfilled request.
+    if (isPhoto(event)) pending.delete(PHOTO_SCOPE[event.type] || event.scopeId);
     if (retracted.has(event.id)) continue;
     const { type } = event;
+    if (type === "request-evidence") {
+      for (const id of event.scopeIds) pending.add(id);
+    }
     if (type === "completion") completion = event.id;
     if (isPhoto(event)) photos.set(PHOTO_SCOPE[type] || event.scopeId, event.id);
     if (type === "unclear") clarification = event.id;
@@ -65,8 +73,13 @@ function factsFor(home, events) {
       delay = event.id;
       // New unfinished work supersedes prior completion evidence for this scope.
       completion = null;
-      if (event.scopeId) photos.delete(event.scopeId);
-      else photos.clear();
+      if (event.scopeId) {
+        photos.delete(event.scopeId);
+        pending.delete(event.scopeId);
+      } else {
+        photos.clear();
+        pending.clear();
+      }
     }
     if (type === "resolved") delay = null;
     if (type === "approve") approval = event;
@@ -78,14 +91,17 @@ function factsFor(home, events) {
   const basis = [completion, ...evidence.map(e => e.sourceId)];
   const allPresent = basis.every(Boolean) && !delay && !clarification;
   const approved = allPresent && approval && basis.every((id, i) => id === approval.basis?.[i]);
-  return { retracted, evidence, completion, delay, clarification, basis, allPresent, approved };
+  const missing = evidence.filter(item => !item.verified);
+  const pendingEvidenceIds = missing.filter(item => pending.has(item.id)).map(item => item.id);
+  const requestable = delay || clarification ? [] : missing.filter(item => !pending.has(item.id));
+  return { retracted, evidence, completion, delay, clarification, basis, allPresent, approved, pendingEvidenceIds, requestable };
 }
 
 export function assessment(state, homeId) {
   const home = state.homes.find(h => h.id === homeId);
   if (!home) throw new Error("Unknown home");
   const events = state.events.filter(e => e.homeId === homeId || e.type === "next-day");
-  const { evidence, completion, delay, clarification, approved, allPresent, retracted } = factsFor(home, events);
+  const { evidence, completion, delay, clarification, approved, allPresent, retracted, pendingEvidenceIds, requestable } = factsFor(home, events);
   const missing = evidence.filter(e => !e.verified).map(e => e.label.toLowerCase()).join(" and ");
   const status = delay ? "blocked" : approved ? "approved" : allPresent ? "ready" : "review";
   let title, summary, nextAction;
@@ -103,7 +119,9 @@ export function assessment(state, homeId) {
     nextAction = "Review the evidence and approve the work order if the result meets the agreed scope.";
   } else if (missing) {
     title = "Missing evidence"; summary = "Awaiting completion evidence for " + missing + ".";
-    nextAction = "Request a completion photo showing " + missing + ".";
+    nextAction = requestable.length
+      ? "Request a completion photo showing " + requestable.map(item => item.label.toLowerCase()).join(" and ") + "."
+      : "Review the requested evidence for " + missing + " when it arrives.";
   } else {
     title = "Completion unconfirmed"; summary = "The evidence is present, but the vendor has not confirmed completion.";
     nextAction = "Ask the vendor to confirm the work order is complete.";
@@ -111,7 +129,7 @@ export function assessment(state, homeId) {
   return {
     status, title, summary, nextAction, owner: home.owner, deadline: home.target,
     continues: [home.independent], pauses: approved ? [] : ["Work-order sign-off"],
-    canApprove: status === "ready", evidence, day: state.day,
+    canApprove: status === "ready", canRequestEvidence: requestable.length > 0, pendingEvidenceIds, evidence, day: state.day,
     trace: events.map(e => ({ ...e, retracted: retracted.has(e.id) })),
   };
 }
@@ -133,6 +151,11 @@ export function reduce(state, incoming) {
   if ((isPhoto(event) || scopeId) && !home.scope.some(item => item.id === scopeId)) return state;
   const events = state.events.filter(e => e.homeId === home.id);
   const facts = factsFor(home, events);
+  if (event.type === "request-evidence") {
+    if (!facts.requestable.length) return state;
+    event.scopeIds = facts.requestable.map(item => item.id);
+    event.text = "Simulated request for completion evidence: " + facts.requestable.map(item => item.label).join(", ") + ".";
+  }
   if (event.type === "wrong-property") {
     const candidates = events.filter(e => vendorEvent(e) && !facts.retracted.has(e.id));
     const target = event.targetId ? candidates.find(e => e.id === event.targetId) : candidates.at(-1);

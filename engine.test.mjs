@@ -94,3 +94,44 @@ test("Explicit human clarification resolves ambiguous update but cannot supply m
   assert.equal(view.title, "Missing evidence");
   assert.equal(view.canApprove, false);
 });
+
+test("Request records only missing evidence and survives duplicate attempts and reload", () => {
+  const request = event("request-evidence", { scopeIds: ["kitchen", "bogus"] });
+  const state = replay([request, day]);
+  const view = assessment(state, "maple");
+  assert.deepEqual(state.events.find(e => e.id === request.id).scopeIds, ["hallway"]);
+  assert.deepEqual(view.pendingEvidenceIds, ["hallway"]);
+  assert.match(view.nextAction, /when it arrives/);
+  assert.equal(view.canRequestEvidence, false);
+  const loaded = JSON.parse(JSON.stringify(state));
+  assert.strictEqual(reduce(loaded, { ...request, id: "retry" }), loaded);
+  assert.deepEqual(assessment(loaded, "maple"), view);
+  assert.equal(assessment(state, "oak").canRequestEvidence, false);
+  assert.equal(assessment(state, "cedar").canRequestEvidence, false);
+  assert.strictEqual(reduce(state, { ...request, id: "cross", homeId: "cedar" }), state);
+});
+
+test("Fulfilled then retracted is a new missing item without an open request", () => {
+  const request = event("request-evidence");
+  const received = replay([request, photo]);
+  assert.deepEqual(assessment(received, "maple").pendingEvidenceIds, []);
+  const corrected = reduce(received, event("wrong-property", { targetId: photo.id }));
+  const view = assessment(corrected, "maple");
+  assert.deepEqual(view.pendingEvidenceIds, []);
+  assert.equal(view.canRequestEvidence, true);
+  const renewed = reduce(corrected, { ...request, id: "renewed" });
+  assert.deepEqual(assessment(renewed, "maple").pendingEvidenceIds, ["hallway"]);
+  assert.equal(renewed.events.filter(e => e.type === "request-evidence").length, 2);
+});
+
+test("Existing open request does not suppress another newly missing area", () => {
+  const request = event("request-evidence");
+  const missingBoth = replay([request, event("wrong-property", { targetId: "maple-2" })]);
+  const view = assessment(missingBoth, "maple");
+  assert.deepEqual(view.pendingEvidenceIds, ["hallway"]);
+  assert.equal(view.canRequestEvidence, true);
+  const state = reduce(missingBoth, { ...request, id: "kitchen-request" });
+  assert.deepEqual(state.events.at(-1).scopeIds, ["kitchen"]);
+  assert.deepEqual(assessment(state, "maple").pendingEvidenceIds, ["kitchen", "hallway"]);
+  assert.deepEqual(assessment(reduce(state, photo), "maple").pendingEvidenceIds, ["kitchen"]);
+});

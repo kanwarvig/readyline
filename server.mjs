@@ -5,8 +5,10 @@ const model = process.env.READYLINE_MODEL;
 const port = Number(process.env.PORT || 4173);
 const files = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html','text/html']],
-  ...['app.mjs','engine.mjs','agent-client.mjs'].map(name => ['/'+name,[name,'text/javascript']]),
-  ['/style.css',['style.css','text/css']], ['/kitchen.jpg',['kitchen.jpg','image/jpeg']], ['/hallway.jpg',['hallway.jpg','image/jpeg']]
+  ...['app.mjs','engine.mjs','agent-client.mjs','case-view.mjs','ui.mjs','collection-view.mjs','portfolio-view.mjs'].map(name => ['/'+name,[name,'text/javascript']]),
+  ...['style.css','portfolio.css','case.css'].map(name=>['/'+name,[name,'text/css']]),
+  ...['maple','cedar','oak'].map(id=>['/assets/'+id+'.webp',['assets/'+id+'.webp','image/webp']]),
+  ['/assets/dm-sans.ttf',['assets/dm-sans.ttf','font/ttf']], ['/kitchen.jpg',['kitchen.jpg','image/jpeg']], ['/hallway.jpg',['hallway.jpg','image/jpeg']]
 ]);
 async function ask(system, content) {
   const r = await fetch('http://127.0.0.1:11434/api/chat', {
