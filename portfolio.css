@@ -264,9 +264,6 @@
   }
 }
 
-.compact-switch {
-  display: none;
-}
 @media (min-width: 701px) {
   .portfolio-queue {
     display: grid;
@@ -333,24 +330,9 @@
   .portfolio-queue-controls h2 {
     display: none;
   }
-  .compact-switch {
-    display: block;
-    grid-column: 1;
-    grid-row: 1;
-  }
   .portfolio-filter {
     grid-column: 2;
     grid-row: 1;
-  }
-  .compact-switch select {
-    width: 100%;
-    min-width: 0;
-    background: white;
-    color: var(--navy);
-    border: 1px solid #bac9ee;
-    font: 650 12px var(--sans);
-    padding: 8px 3px;
-    min-height: 38px;
   }
   .portfolio-filter select {
     min-height: 38px;
@@ -429,4 +411,45 @@
 }
 .portfolio-property-status[data-stage]::before {
   background: var(--blue);
+}
+
+/* The selection rule moves independently of the replaced property markup. */
+.portfolio-queue-list { position: relative; }
+.selection-rail { position: absolute; pointer-events: none; z-index: 2; transform-origin: top left; background: var(--queue-cobalt, #0042e6); }
+@media (min-width: 701px) {
+  .portfolio-queue-list.has-selection-rail .portfolio-hit[aria-pressed="true"] .portfolio-property { border-inline-start-color: transparent; }
+}
+
+/* Compact, ruled property buttons share the same indicator as the desktop list. */
+@media (max-width: 700px) {
+  .portfolio-queue-controls { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .portfolio-queue-controls h2 { display: block; font-size: 13px; }
+  .portfolio-queue-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .portfolio-property { display: block; min-height: 48px; border: 0; border-radius: 0; background: transparent; }
+  .portfolio-photo, .portfolio-property-city, .portfolio-selection-mark { display: none; }
+  .portfolio-property-copy { display: grid; padding: 6px 3px; gap: 3px; }
+  .portfolio-property-address { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+  .portfolio-property-status { font-size: 10px; }
+  .portfolio-hit[aria-pressed="true"] .portfolio-property { background: #edf2ff; border-bottom: 3px solid var(--queue-cobalt); }
+  .portfolio-queue-list.has-selection-rail .portfolio-hit[aria-pressed="true"] .portfolio-property { border-bottom-color: transparent; }
+}
+@media (min-width: 701px) and (max-width: 1199px) {
+  .portfolio-hit[aria-pressed="true"] .portfolio-property { border-inline-start: 1px solid transparent; border-bottom: 3px solid var(--queue-cobalt); }
+  .portfolio-queue-list.has-selection-rail .portfolio-hit[aria-pressed="true"] .portfolio-property { border-bottom-color: transparent; }
+}
+
+.portfolio-queue-list > .selection-rail { margin: 0; padding: 0; border: 0; }
+.portfolio-queue-list::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 1200px) {
+  .portfolio-queue-list::before {
+    inset: 0 auto 0 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+  }
 }

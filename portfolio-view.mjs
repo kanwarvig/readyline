@@ -56,7 +56,6 @@ export function renderQueue(assessed, selected, filter = "all") {
     <div class="portfolio-queue-controls">
       <h2 id="property-switcher-title">Properties</h2>
       <label class="portfolio-filter" for="queue-filter"><span class="portfolio-sr">Filter properties</span><select id="queue-filter">${options}</select></label>
-      ${visible.length ? `<label class="compact-switch"><span class="portfolio-sr">Selected property</span><select id="home-switch">${visible.map(({ home, a }) => `<option value="${escape(home.id)}"${home.id === selected ? " selected" : ""}>${escape(home.address)} · ${escape(labels[a.status] || a.title)}</option>`).join("")}</select></label>` : ""}
     </div>
     ${entries ? `<ul class="portfolio-queue-list" aria-labelledby="property-switcher-title">${entries}</ul>` : '<p class="portfolio-queue-empty" role="status">No properties match this filter.</p>'}
   </div>`;

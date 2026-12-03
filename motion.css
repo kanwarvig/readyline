@@ -151,3 +151,72 @@
     transform: scale(0.975);
   }
 }
+
+/* Snapshot the changing sheets. The toolbar and property index stay live. */
+:root[data-case-phase] {
+  view-transition-name: none;
+}
+:root[data-case-phase="out"] .rl-case > :first-child {
+  view-transition-name: outgoing-heading;
+}
+:root[data-case-phase="out"] .rl-case > .rl-body {
+  view-transition-name: outgoing-detail;
+}
+:root[data-case-phase="in"] .rl-case > :first-child {
+  view-transition-name: incoming-heading;
+}
+:root[data-case-phase="in"] .rl-case > .rl-body {
+  view-transition-name: incoming-detail;
+}
+
+:root[data-case-phase]::view-transition {
+  pointer-events: none;
+}
+:root[data-case-phase]::view-transition-group(*) {
+  animation: none;
+  pointer-events: none;
+}
+:root[data-case-phase]::view-transition-image-pair(*) {
+  animation: none;
+}
+:root[data-case-phase]::view-transition-old(*),
+:root[data-case-phase]::view-transition-new(*) {
+  mix-blend-mode: normal;
+  animation-duration: var(--motion-view);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+}
+:root[data-case-phase]::view-transition-old(*) {
+  animation-name: case-departs;
+}
+:root[data-case-phase]::view-transition-new(*) {
+  animation-name: case-arrives;
+}
+@keyframes case-departs {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes case-arrives {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-case-phase]::view-transition-old(*),
+  :root[data-case-phase]::view-transition-new(*) {
+    animation: none;
+  }
+}

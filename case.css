@@ -1320,3 +1320,7 @@ body:has(.rl-view-order) .demo-launch {
 }
 body:has(.rl-view-order) .demo-launch:hover { border-color: currentColor; }
 body:has(.rl-view-order) .demo-launch i { border-left-color: currentColor; }
+
+.rl-tabs { position: relative; }
+.rl-tabs.has-selection-rail button[aria-pressed="true"] { border-bottom-color: transparent; }
+.rl-tabs .selection-rail { background: var(--case-blue); }

@@ -5,7 +5,7 @@ const model = process.env.READYLINE_MODEL;
 const port = Number(process.env.PORT || 4173);
 const files = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html','text/html']],
-  ...['app.mjs','engine.mjs','agent-client.mjs','case-view.mjs','ui.mjs','collection-view.mjs','portfolio-view.mjs','motion.mjs','scope-map.mjs','replay.mjs','photo-viewer.mjs'].map(name => ['/'+name,[name,'text/javascript']]),
+  ...['app.mjs','engine.mjs','agent-client.mjs','case-view.mjs','ui.mjs','collection-view.mjs','portfolio-view.mjs','motion.mjs','scope-map.mjs','replay.mjs','photo-viewer.mjs','selection-rails.mjs'].map(name => ['/'+name,[name,'text/javascript']]),
   ...['style.css','portfolio.css','case.css','motion.css','workspace.css','replay.css','collection.css','photo-viewer.css'].map(name=>['/'+name,[name,'text/css']]),
   ...['maple','cedar','oak'].map(id=>['/assets/'+id+'.webp',['assets/'+id+'.webp','image/webp']]),
   ['/assets/instrument-serif.ttf',['assets/instrument-serif.ttf','font/ttf']],

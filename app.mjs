@@ -1,3 +1,4 @@
+import { captureRails, syncRails } from "./selection-rails.mjs";
 import { initPhotoViewer } from "./photo-viewer.mjs";
 import { selectMapScope } from "./scope-map.mjs";
 import { setupReplay } from "./replay.mjs";
@@ -141,7 +142,8 @@ function revealView(key, element) {
   lastView = key;
 }
 
-function render() {
+function render(switchingCase = false) {
+  const rails = captureRails();
   const assessed = state.homes.map((home) => ({
     home,
     a: assessment(state, home.id),
@@ -183,10 +185,10 @@ function render() {
         angle,
       })
     : '<div class="case-empty"><h2>No work orders in this queue</h2><button class="inline-link" id="show-all">View all properties →</button></div>';
-  revealView(
-    visible.length ? selected + "/" + view : "empty",
-    $("#case").firstElementChild,
-  );
+  const key = visible.length ? selected + "/" + view : "empty";
+  if (switchingCase) lastView = key;
+  else revealView(key, $("#case").firstElementChild);
+  syncRails(rails, switchingCase);
 }
 window.addEventListener("hashchange", () => {
   page = readRoute();
@@ -198,15 +200,6 @@ window.addEventListener("hashchange", () => {
   if (location.hash === "#replay") $("#launch-replay").click();
 });
 $("#homes").addEventListener("change", (e) => {
-  if (e.target.id === "home-switch") {
-    selected = e.target.value;
-    view = "order";
-    scopeId = undefined;
-    angle = "front";
-    render();
-    $("#home-switch").focus({ preventScroll: true });
-    return;
-  }
   if (e.target.id !== "queue-filter") return;
   filter = e.target.value;
   render();
@@ -262,17 +255,60 @@ function openUpdate() {
     .join("");
   $("#update-dialog").showModal();
 }
+const reduceSwitchMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let switching;
+reduceSwitchMotion.addEventListener("change", () => {
+  if (reduceSwitchMotion.matches) switching?.skipTransition();
+});
+
+function switchCase(homeId, nextView, focusSelector) {
+  const root = document.documentElement;
+  if (!switching && homeId === selected && nextView === view) return;
+  switching?.skipTransition();
+  switching = undefined;
+  delete root.dataset.casePhase;
+
+  function update() {
+    if (nextView === "map" && view !== "map") {
+      history.pushState(null, "", "#inspect/" + homeId);
+    } else if (view === "map" && nextView !== "map") {
+      history.replaceState(null, "", "#overview");
+    }
+    scopeId = undefined;
+    angle = "front";
+    selected = homeId;
+    view = nextView;
+    render(true);
+    $(focusSelector)?.focus({ preventScroll: true });
+  }
+  if (reduceSwitchMotion.matches || !document.startViewTransition) {
+    update();
+    return;
+  }
+
+  root.dataset.casePhase = "out";
+  const transition = document.startViewTransition(() => {
+    // A second selection can arrive before the first snapshot finishes.
+    if (switching !== transition) return;
+    root.dataset.casePhase = "in";
+    update();
+  });
+  switching = transition;
+  transition.ready.catch(() => {}); // Skipping an interrupted transition rejects ready.
+  transition.finished.finally(() => {
+    if (switching !== transition) return;
+    delete root.dataset.casePhase;
+    switching = undefined;
+  });
+}
 $("#homes").addEventListener("click", (e) => {
   const button = e.target.closest("[data-home]");
-  if (!button) return;
-  selected = button.dataset.home;
-  scopeId = undefined;
-  angle = "front";
-  view = "order";
-  render();
-  $("#homes")
-    .querySelector('[data-home="' + selected + '"]')
-    .focus({ preventScroll: true });
+  if (button)
+    switchCase(
+      button.dataset.home,
+      "order",
+      `.portfolio-hit[data-home="${button.dataset.home}"]`,
+    );
 });
 $("#case").addEventListener("keydown", (event) => {
   const marker = event.target.closest("g[data-scope-select]");
@@ -306,18 +342,11 @@ $("#case").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
   if (button.dataset.view) {
-    if (button.dataset.view === "map" && view !== "map") {
-      history.pushState(null, "", "#inspect/" + selected);
-      scopeId = undefined;
-      angle = "front";
-    } else if (button.dataset.view !== "map" && view === "map") {
-      history.replaceState(null, "", "#overview");
-    }
-    view = button.dataset.view;
-    render();
-    $("#case")
-      .querySelector('.rl-tabs [data-view="' + view + '"]')
-      .focus({ preventScroll: true });
+    switchCase(
+      selected,
+      button.dataset.view,
+      `.rl-tabs [data-view="${button.dataset.view}"]`,
+    );
   } else if (
     button.id === "add-update" ||
     button.hasAttribute("data-add-update")
