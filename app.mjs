@@ -1,12 +1,9 @@
+import { setupReplay } from "./replay.mjs";
 import { attachPointerDepth } from "./motion.mjs";
 import { initialState, reduce, assessment } from "./engine.mjs";
 import { parseUpdate } from "./agent-client.mjs";
 
-import {
-  renderQueue,
-  renderBriefing,
-  filteredProperties,
-} from "./portfolio-view.mjs";
+import { renderQueue, filteredProperties } from "./portfolio-view.mjs";
 import { renderCase } from "./case-view.mjs";
 import { renderCollection } from "./collection-view.mjs";
 import {
@@ -21,8 +18,8 @@ const storageKey = "readyline-workspace-v1";
 const pages = {
   overview: [
     "Overview",
-    "Portfolio overview",
-    "Review open work orders and clear homes for their next milestone.",
+    "Renovation desk",
+    "Review the evidence and decide which homes can move forward.",
   ],
   evidence: [
     "Evidence",
@@ -63,6 +60,8 @@ function applyInspectionRoute() {
 }
 applyInspectionRoute();
 attachPointerDepth(document.body);
+setupReplay();
+if (location.hash === "#replay") $("#launch-replay").click();
 
 function readState() {
   const base = initialState();
@@ -122,11 +121,10 @@ function render() {
     home,
     a: assessment(state, home.id),
   }));
-  const [name, title, description] = pages[page];
+  const [, title, description] = pages[page];
   document.title = title + " · Readyline";
   const inspection = page === "overview" && view === "map";
   document.body.classList.toggle("inspection-mode", inspection);
-  $("#crumb").textContent = inspection ? "Scope inspection" : name;
   $("#page-title").textContent = title;
   $("#page-note").textContent = description;
   $("#clock-day").textContent = dayLabel(state.day);
@@ -146,7 +144,6 @@ function render() {
     selected = visible[0].home.id;
     view = "order";
   }
-  $("#stats").innerHTML = renderBriefing(assessed, state);
   $("#homes").innerHTML = renderQueue(assessed, selected, filter);
   $("#case").innerHTML = visible.length
     ? renderCase(activeHome(), assessment(state, selected), view, {
@@ -162,8 +159,18 @@ window.addEventListener("hashchange", () => {
   angle = "front";
   applyInspectionRoute();
   render();
+  if (location.hash === "#replay") $("#launch-replay").click();
 });
 $("#homes").addEventListener("change", (e) => {
+  if (e.target.id === "home-switch") {
+    selected = e.target.value;
+    view = "order";
+    scopeId = undefined;
+    angle = "front";
+    render();
+    $("#home-switch").focus({ preventScroll: true });
+    return;
+  }
   if (e.target.id !== "queue-filter") return;
   filter = e.target.value;
   render();
@@ -243,6 +250,8 @@ $("#homes").addEventListener("click", (e) => {
   const button = e.target.closest("[data-home]");
   if (!button) return;
   selected = button.dataset.home;
+  scopeId = undefined;
+  angle = "front";
   view = "order";
   render();
   $("#homes")

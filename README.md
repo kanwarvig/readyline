@@ -1,8 +1,8 @@
 # Readyline
 
-[Try the live simulator](https://kanwarvig.github.io/readyline/) · [Open the interactive Maple inspection](https://kanwarvig.github.io/readyline/#inspect/maple)
+[Try the live simulator](https://kanwarvig.github.io/readyline/) · [Replay the six-step case](https://kanwarvig.github.io/readyline/#replay) · [Open the interactive Maple inspection](https://kanwarvig.github.io/readyline/#inspect/maple)
 
-[![Interactive Maple scope map highlighting the missing hallway evidence](assets/scope-inspection.webp)](https://kanwarvig.github.io/readyline/#inspect/maple)
+[![Renovation desk showing the selected property, outstanding decision, and interactive floor plan](assets/workspace-preview.webp)](https://kanwarvig.github.io/readyline/)
 
 A contractor says a flooring job is finished. The work order includes a kitchen and a hallway, but the completion photo only covers the kitchen. What should the operator approve?
 
@@ -25,7 +25,7 @@ The demo stores scenario data in browser local storage. The clock is simulated a
 
 ## Operator workspace
 
-Overview brings the portfolio status distribution, filterable property queue and selected work order into one view. Evidence opens a portfolio-wide library with full-size fixture inspection. Activity log shows corrections, approvals and day changes across homes and links each entry back to its work order.
+The renovation desk pairs a property portrait with the decision awaiting its operator. Switch homes in the contact sheet or choose a room on the floor plan to see the source of its evidence. The six-step replay runs the same decision engine in an isolated session, including an overnight correction and a duplicate delivery. Evidence opens a portfolio-wide library with full-size fixture inspection. Activity log shows corrections, approvals and day changes across homes and links each entry back to its work order.
 
 The page shell owns navigation and dialogs. Portfolio, case and collection modules render views from the same assessment and event history. Shared UI tokens define typography, surfaces, spacing and interactive colors. Each home also has an illustrative isometric scope map. Select a work area to inspect its evidence, change perspective, or log a missing-evidence request. The photo inspector offers full-frame and double magnification. Browser routes support direct links to individual inspection maps, evidence and activity. Pointer-dependent effects switch off on touch and with reduced motion. Saved scenarios from version one remain compatible.
 

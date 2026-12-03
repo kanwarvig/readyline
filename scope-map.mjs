@@ -174,7 +174,7 @@ function drawPlan(home, assessment, selected, rear) {
     const evidence = assessment.evidence.find((item) => item.id === room.scope);
     const fill = evidence
       ? evidence.verified
-        ? "#d3e0bf"
+        ? "#b6d4e9"
         : "#f0d8a7"
       : room.use === "bath"
         ? "#d9dfd3"
@@ -210,7 +210,7 @@ function drawPlan(home, assessment, selected, rear) {
           [x + 0.09, y + d - 0.09, 0.05],
         ],
         "none",
-        "#637b40",
+        "#225fac",
         1.75,
       );
     furniture(room);
@@ -281,7 +281,7 @@ function drawPlan(home, assessment, selected, rear) {
       const width = room.label.length * 5.8 + 26;
       return `<g data-scope-select="${room.scope}" class="rl-map-marker ${focus ? "is-selected" : ""}" role="button" tabindex="0" aria-pressed="${focus}" aria-label="${esc(room.label)} · ${checked ? "evidence received" : "missing evidence"}" transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})">
       <rect x="${-width / 2 - 3}" y="-27" width="${width + 6}" height="38" rx="7" fill="transparent"/><path d="M0 -5v9" stroke="#273d30" stroke-width="1.5"/><circle cy="4" r="2.3" fill="#263e2e"/>
-      <rect class="rl-marker-box" x="${-width / 2}" y="-25" width="${width}" height="22" rx="5"/><circle cx="${-width / 2 + 9}" cy="-14" r="3" fill="${checked ? "#a8d397" : "#f0b760"}"/>
+      <rect class="rl-marker-box" x="${-width / 2}" y="-25" width="${width}" height="22" rx="5"/><circle cx="${-width / 2 + 9}" cy="-14" r="3" fill="${checked ? "#a9d7fc" : "#f0b760"}"/>
       <text x="${-width / 2 + 17}" y="-10.5">${esc(room.label)}</text></g>`;
     })
     .join("");
@@ -290,7 +290,7 @@ function drawPlan(home, assessment, selected, rear) {
     <g aria-hidden="true"><g filter="url(#rl-model-shadow)" opacity=".21">${rect(-0.1, 0.05, 12.4, 8.3, -0.7, "#344332")}</g>${surfaces}</g>${markers}</svg>`;
 }
 
-export function scopeMap(home, assessment, options = {}) {
+export function scopeMap(home, assessment, options = {}, compact = false) {
   const list = assessment.evidence;
   const selected =
     list.find((item) => item.id === options.scopeId) ||
@@ -310,8 +310,8 @@ export function scopeMap(home, assessment, options = {}) {
     (pending
       ? "A completion evidence request is logged for this area."
       : "No completion evidence has been recorded for this area.");
-  return `<div class="rl-body rl-map-body">
-    <div class="rl-section-head"><h3>Scope map</h3><span>Illustrative floor plan</span></div>
+  return `<div class="rl-body rl-map-body${compact ? " rl-map-inline" : ""}">
+    <div class="rl-section-head"><h3>Scope map</h3><span>Fictional floor plan</span></div>
     <div class="rl-map-frame"><div class="rl-map-controls" role="group" aria-label="Map perspective">${["front", "rear"].map((angle) => `<button data-map-angle="${angle}" type="button" aria-pressed="${rear === (angle === "rear")}">${angle === "front" ? "Front" : "Rear"} view</button>`).join("")}</div>
       ${drawPlan(home, assessment, selected.id, rear)}
       <div class="rl-map-legend"><span><i></i>Evidence received</span><span><i></i>Missing evidence</span></div>
@@ -320,7 +320,7 @@ export function scopeMap(home, assessment, options = {}) {
     <section class="rl-map-detail"><div class="rl-map-copy"><span class="rl-ev-status ${selected.verified ? "has-record" : "pending-record"}"><i></i>${selected.verified ? "Evidence received" : pending ? "Evidence requested" : "Missing evidence"}</span>
       <h4>${esc(selected.label)}</h4><p>${esc(copy)}</p>${source ? "<small>Recorded " + esc(dayLabel(source.day)) + "</small>" : ""}</div>
       ${hasPhoto ? `<button class="rl-map-fixture" type="button" data-photo="${selected.id}" aria-label="Inspect ${esc(selected.label.toLowerCase())} simulated photo"><img src="./${selected.id}.jpg" alt=""><span>Inspect photo ↗</span></button>` : ""}</section>
-    ${!selected.verified && assessment.canRequestEvidence ? '<button type="button" id="request-evidence" class="rl-request">Log evidence request</button>' : ""}
-    ${assessment.canApprove ? '<button type="button" id="approve" class="rl-approve">Approve work order</button>' : ""}
+    ${!compact && !selected.verified && assessment.canRequestEvidence ? '<button type="button" id="request-evidence" class="rl-request">Log evidence request</button>' : ""}
+    ${!compact && assessment.canApprove ? '<button type="button" id="approve" class="rl-approve">Approve work order</button>' : ""}
     </div>`;
 }

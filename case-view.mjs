@@ -21,8 +21,8 @@ function masthead(home, assessment) {
   return `<header class="rl-hero" aria-label="Selected property">
     <img class="rl-hero-photo" src="./assets/${property.photo}.webp" alt="" fetchpriority="high">
     <div class="rl-hero-content">
-      <div class="rl-hero-top"><div class="rl-property-actions"><span class="rl-property-code">Property ${property.code}</span><button class="rl-explore-map" type="button" data-view="map"><span aria-hidden="true">◇</span> Explore scope map</button></div><span class="rl-badge rl-${status}"><i aria-hidden="true"></i>${labels[status]}</span></div>
-      <div class="rl-hero-bottom"><div><h2>${esc(home.address)}</h2><p><span class="rl-pin" aria-hidden="true"></span>${esc(home.city)}</p></div>
+      <div class="rl-hero-top"><span class="rl-property-code">Property ${property.code}</span><span class="rl-badge rl-${status}"><i aria-hidden="true"></i>${labels[status]}</span></div>
+      <div class="rl-hero-bottom"><div><p class="rl-city"><span class="rl-pin" aria-hidden="true"></span>${esc(home.city)}</p><h2>${esc(home.address)}</h2><button class="rl-explore-map" type="button" data-view="map">Explore scope map <span aria-hidden="true">↗</span></button></div>
       <div class="rl-deadline"><span>Listing target</span><strong>${esc(home.target)}</strong></div></div>
     </div>
   </header>`;
@@ -59,24 +59,34 @@ function evidenceCard(item, home, trace) {
         <h4>${title}</h4><p>${esc(source?.text || "No completion record for this scope item.")}</p></div></section>`;
 }
 
-function workOrder(home, a) {
-  const count = a.evidence.filter((item) => item.verified).length;
+function decision(a) {
   const waiting = a.pendingEvidenceIds?.length > 0;
   const tone = Object.hasOwn(labels, a.status) ? a.status : "review";
-  return `<div class="rl-body">
-    <section class="rl-decision rl-decision-${tone}">
-      <div class="rl-dec-mark" aria-hidden="true">${tone === "approved" ? "✓" : tone === "blocked" ? "!" : "↳"}</div><div>
-      <p class="rl-overline">Work-order decision</p><h3>${esc(a.title)}</h3>
-      <p class="rl-summary">${esc(a.nextAction)}</p>
-      <p class="rl-owner"><span>Owner</span> ${esc(a.owner)}</p>
+  const label =
+    tone === "blocked" || tone === "review"
+      ? "Current blocker"
+      : "Current decision";
+  return `<section class="rl-decision rl-decision-${tone}" aria-label="Operator decision">
+      <div class="rl-decision-main">
+      <p class="rl-overline"><span class="rl-signal" aria-hidden="true"></span>${label}</p><h3>${esc(a.title)}</h3>
+      <div class="rl-action-line"><strong>Next action</strong><p class="rl-summary">${esc(a.nextAction)}</p></div>
       ${waiting ? '<p class="rl-request-log"><i aria-hidden="true"></i>Requested · awaiting evidence</p>' : ""}
       ${a.canRequestEvidence ? '<button class="rl-approve rl-request" type="button" id="request-evidence">Log evidence request <span aria-hidden="true">→</span></button>' : ""}
       ${a.canApprove ? '<button class="rl-approve" type="button" id="approve">Approve work order <span aria-hidden="true">→</span></button>' : ""}</div>
-    </section>
-    <div class="rl-milestones">${milestone("Can continue", a.continues, "go")}${milestone("On hold", a.pauses, "hold")}</div>
-    ${sectionHead("Scope &amp; evidence", count + " / " + a.evidence.length + " received")}
-    <div class="rl-gallery">${a.evidence.map((item) => evidenceCard(item, home, a.trace)).join("")}</div>
-  </div>`;
+      <p class="rl-owner"><span>Owner</span> ${esc(a.owner)}</p>
+    </section>`;
+}
+
+function workOrder(home, a, options) {
+  const count = a.evidence.filter((item) => item.verified).length;
+  return `<div class="rl-body rl-overview"><div class="rl-ops-split">${scopeMap(home, a, options, true)}
+    <aside class="rl-scope-pane">
+      ${sectionHead("Work status")}
+      <div class="rl-milestones">${milestone("Can continue", a.continues, "go")}${milestone("On hold", a.pauses, "hold")}</div>
+      <section class="rl-evidence-section">${sectionHead("Scope &amp; evidence", count + " / " + a.evidence.length + " received")}
+        <div class="rl-gallery">${a.evidence.map((item) => evidenceCard(item, home, a.trace)).join("")}</div>
+      </section>
+    </aside></div></div>`;
 }
 
 function timeline(a) {
@@ -107,11 +117,18 @@ export function renderCase(home, assessment, view = "order", options = {}) {
   const selectedView = ["history", "map"].includes(view) ? view : "order";
   const content =
     selectedView === "order"
-      ? workOrder(home, assessment)
+      ? workOrder(home, assessment, options)
       : selectedView === "history"
         ? timeline(assessment)
         : scopeMap(home, assessment, options);
-  return `<article class="rl-case">${masthead(home, assessment)}
+  const header =
+    selectedView === "order"
+      ? '<div class="rl-case-feature">' +
+        masthead(home, assessment) +
+        decision(assessment) +
+        "</div>"
+      : masthead(home, assessment);
+  return `<article class="rl-case rl-view-${selectedView}">${header}
     <div class="rl-toolbar">
       <nav class="rl-tabs" aria-label="Case view">
         <button type="button" data-view="order" aria-pressed="${selectedView === "order"}">Work order</button>
